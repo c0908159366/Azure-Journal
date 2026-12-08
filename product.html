@@ -1,0 +1,967 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品詳情 | Azure Journal</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        .breadcrumb {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 30px;
+        }
+
+        .product-detail {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+
+        .detail-image {
+            background: var(--light-blue);
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+        }
+
+        .detail-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .detail-info h1 {
+            font-size: clamp(26px, 4vw, 42px);
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .detail-price {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .detail-description {
+            white-space: pre-wrap;
+            margin-bottom: 20px;
+        }
+
+        .material {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .variant-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0 20px;
+        }
+
+        .variant-button {
+            padding: 10px 20px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text);
+        }
+
+        .variant-button.active {
+            border-color: var(--primary);
+            background: var(--light-blue);
+            color: var(--primary);
+        }
+
+        .quantity-control {
+            display: flex;
+            width: 150px;
+            margin: 10px 0 20px;
+        }
+
+        .quantity-control button {
+            width: 45px;
+            border: 1px solid var(--border);
+            background: var(--light-blue);
+            color: var(--primary);
+        }
+
+        .quantity-control input {
+            width: 60px;
+            text-align: center;
+            border-radius: 0;
+        }
+
+        .stock-info {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .subtotal {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .purchase-buttons {
+            display: grid;
+            gap: 12px;
+        }
+
+        .purchase-buttons button {
+            width: 100%;
+        }
+
+        .message {
+            margin-top: 15px;
+            font-size: 14px;
+            min-height: 24px;
+        }
+
+        .success {
+            color: #21834b;
+        }
+
+        .error {
+            color: #c0392b;
+        }
+
+        @media (max-width: 750px) {
+
+            .product-detail {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        AZURE JOURNAL — A LITTLE MORE BLUE.
+    </div>
+
+    <header class="header">
+
+        <a href="index.html" class="logo">
+            Azure Journal.
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">首頁</a>
+            <a href="shop.html">所有商品</a>
+            <a href="index.html#categories">商品分類</a>
+            <a href="index.html#about">品牌故事</a>
+        </nav>
+
+        <a href="cart.html" class="cart-link">
+            購物車 (<span id="cart-count">0</span>)
+        </a>
+
+    </header>
+
+    <main class="section">
+
+        <div class="breadcrumb">
+            <a href="index.html">首頁</a>
+            /
+            <a href="shop.html">所有商品</a>
+            /
+            <span id="breadcrumb-name">商品詳情</span>
+        </div>
+
+        <div id="loading-message">
+            商品載入中...
+        </div>
+
+        <div id="product-detail"
+             class="product-detail"
+             hidden>
+
+            <!-- 商品圖片 -->
+
+            <div id="detail-image"
+                 class="detail-image">
+            </div>
+
+            <!-- 商品資訊 -->
+
+            <div class="detail-info">
+
+                <p class="eyebrow">
+                    THE AZURE COLLECTION
+                </p>
+
+                <h1 id="product-name"></h1>
+
+                <p id="product-price"
+                   class="detail-price">
+                </p>
+
+                <p id="product-description"
+                   class="detail-description">
+                </p>
+
+                <p id="product-material"
+                   class="material">
+                </p>
+
+                <!-- 顏色選擇 -->
+
+                <label>選擇顏色</label>
+
+                <div id="color-options"
+                     class="variant-options">
+                </div>
+
+                <!-- 尺寸選擇 -->
+
+                <label>選擇尺寸</label>
+
+                <div id="size-options"
+                     class="variant-options">
+                </div>
+
+                <!-- 庫存 -->
+
+                <p id="stock-info"
+                   class="stock-info">
+                </p>
+
+                <!-- 購買數量 -->
+
+                <label for="quantity">
+                    購買數量
+                </label>
+
+                <div class="quantity-control">
+
+                    <button type="button"
+                            id="minus-button"
+                            aria-label="減少數量">
+                        −
+                    </button>
+
+                    <input type="number"
+                           id="quantity"
+                           value="1"
+                           min="1"
+                           readonly>
+
+                    <button type="button"
+                            id="plus-button"
+                            aria-label="增加數量">
+                        ＋
+                    </button>
+
+                </div>
+
+                <!-- 商品小計 -->
+
+                <div class="subtotal">
+
+                    <span>商品小計</span>
+
+                    <strong id="subtotal">
+                        NT$ 0
+                    </strong>
+
+                </div>
+
+                <!-- 購買按鈕 -->
+
+                <div class="purchase-buttons">
+
+                    <button id="add-cart-button"
+                            class="primary-button"
+                            disabled>
+                        加入購物車
+                    </button>
+
+                    <button id="buy-now-button"
+                            class="secondary-button"
+                            disabled>
+                        立即購買
+                    </button>
+
+                </div>
+
+                <p id="message"
+                   class="message"
+                   role="status">
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="footer">
+
+        <h2>Azure Journal.</h2>
+        <p>Ocean-inspired accessories.</p>
+
+        <div class="footer-links">
+            <a href="index.html">首頁</a>
+            <a href="shop.html">所有商品</a>
+            <a href="cart.html">購物車</a>
+            <a href="login.html">管理員登入</a>
+        </div>
+
+        <p>© 2026 Azure Journal.</p>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+
+    <script>
+
+        // 商品與規格資料
+
+        let currentProduct = null;
+        let variants = [];
+
+        let selectedColor = "";
+        let selectedSize = "";
+        let selectedVariant = null;
+
+        let quantity = 1;
+        let isAdding = false;
+
+
+        // 取得網址中的商品 ID
+
+        const productId = new URLSearchParams(
+            window.location.search
+        ).get("id");
+
+
+        // 讀取商品資料
+
+        async function loadProduct() {
+
+            const loading = document.getElementById(
+                "loading-message"
+            );
+
+            if (!productId || !/^\d+$/.test(productId)) {
+
+                loading.textContent = "找不到指定商品。";
+                return;
+
+            }
+
+            try {
+
+                const [productResult, variantResult] =
+                    await Promise.all([
+
+                        db.from("products")
+                            .select(
+                                "id, name, price, description, image_url, material, is_active"
+                            )
+                            .eq("id", productId)
+                            .eq("is_active", true)
+                            .maybeSingle(),
+
+                        db.from("product_variants")
+                            .select(
+                                "id, product_id, color, size, stock"
+                            )
+                            .eq("product_id", productId)
+                            .order("id")
+
+                    ]);
+
+                if (productResult.error) {
+                    throw productResult.error;
+                }
+
+                if (variantResult.error) {
+                    throw variantResult.error;
+                }
+
+                if (!productResult.data) {
+
+                    loading.textContent =
+                        "此商品不存在或已下架。";
+
+                    return;
+
+                }
+
+                currentProduct = productResult.data;
+                variants = variantResult.data || [];
+
+                renderProduct();
+
+                // 優先選擇有庫存的規格
+
+                const firstVariant =
+                    variants.find(v => Number(v.stock) > 0)
+                    || variants[0];
+
+                if (firstVariant) {
+
+                    selectedColor = firstVariant.color;
+                    selectedSize = firstVariant.size;
+
+                }
+
+                renderColors();
+                renderSizes();
+                updateSelection();
+
+                loading.hidden = true;
+
+                document.getElementById(
+                    "product-detail"
+                ).hidden = false;
+
+            } catch (error) {
+
+                console.error("商品讀取失敗：", error);
+
+                loading.textContent =
+                    "商品載入失敗，請稍後再試。";
+
+            }
+
+        }
+
+
+        // 顯示商品基本資料
+
+        function renderProduct() {
+
+            document.title =
+                currentProduct.name + " | Azure Journal";
+
+            document.getElementById(
+                "breadcrumb-name"
+            ).textContent = currentProduct.name;
+
+            document.getElementById(
+                "product-name"
+            ).textContent = currentProduct.name;
+
+            document.getElementById(
+                "product-price"
+            ).textContent =
+                formatPrice(currentProduct.price);
+
+            document.getElementById(
+                "product-description"
+            ).textContent =
+                currentProduct.description || "暫無商品介紹";
+
+            document.getElementById(
+                "product-material"
+            ).textContent =
+                "材質：" +
+                (currentProduct.material || "未提供");
+
+            const imageContainer =
+                document.getElementById("detail-image");
+
+            const imageURL =
+                safeImageURL(currentProduct.image_url);
+
+            imageContainer.textContent = "";
+
+            if (imageURL) {
+
+                const img = document.createElement("img");
+
+                img.src = imageURL;
+                img.alt = currentProduct.name;
+
+                img.onerror = () => {
+                    imageContainer.textContent =
+                        "商品圖片無法顯示";
+                };
+
+                imageContainer.appendChild(img);
+
+            } else {
+
+                imageContainer.textContent =
+                    "暫無商品圖片";
+
+            }
+
+        }
+
+
+        // 顯示顏色選項
+
+        function renderColors() {
+
+            const container =
+                document.getElementById("color-options");
+
+            container.innerHTML = "";
+
+            const colors = [
+                ...new Set(variants.map(v => v.color))
+            ];
+
+            colors.forEach(color => {
+
+                const button =
+                    document.createElement("button");
+
+                button.type = "button";
+                button.className = "variant-button";
+                button.textContent = color;
+
+                button.classList.toggle(
+                    "active",
+                    color === selectedColor
+                );
+
+                button.setAttribute(
+                    "aria-pressed",
+                    color === selectedColor
+                );
+
+                button.onclick = () => {
+
+                    selectedColor = color;
+
+                    const available = variants.filter(
+                        v => v.color === color
+                    );
+
+                    const first =
+                        available.find(
+                            v => Number(v.stock) > 0
+                        ) || available[0];
+
+                    selectedSize = first
+                        ? first.size
+                        : "";
+
+                    quantity = 1;
+
+                    renderColors();
+                    renderSizes();
+                    updateSelection();
+                    showMessage("");
+
+                };
+
+                container.appendChild(button);
+
+            });
+
+        }
+
+
+        // 顯示所選顏色的尺寸
+
+        function renderSizes() {
+
+            const container =
+                document.getElementById("size-options");
+
+            container.innerHTML = "";
+
+            const sizes = variants
+                .filter(v => v.color === selectedColor)
+                .map(v => v.size);
+
+            sizes.forEach(size => {
+
+                const button =
+                    document.createElement("button");
+
+                button.type = "button";
+                button.className = "variant-button";
+                button.textContent = size;
+
+                button.classList.toggle(
+                    "active",
+                    size === selectedSize
+                );
+
+                button.setAttribute(
+                    "aria-pressed",
+                    size === selectedSize
+                );
+
+                button.onclick = () => {
+
+                    selectedSize = size;
+                    quantity = 1;
+
+                    renderSizes();
+                    updateSelection();
+                    showMessage("");
+
+                };
+
+                container.appendChild(button);
+
+            });
+
+        }
+
+
+        // 更新目前選擇的規格
+
+        function updateSelection() {
+
+            selectedVariant = variants.find(
+                v =>
+                    v.color === selectedColor &&
+                    v.size === selectedSize
+            ) || null;
+
+            const stock = selectedVariant
+                ? Number(selectedVariant.stock)
+                : 0;
+
+            const stockInfo =
+                document.getElementById("stock-info");
+
+            if (stock > 0) {
+
+                stockInfo.textContent =
+                    `剩餘庫存：${stock} 件`;
+
+                stockInfo.className =
+                    "stock-info success";
+
+                quantity = Math.min(
+                    Math.max(quantity, 1),
+                    stock
+                );
+
+            } else {
+
+                stockInfo.textContent =
+                    "此規格目前已售完";
+
+                stockInfo.className =
+                    "stock-info error";
+
+                quantity = 0;
+
+            }
+
+            updateQuantity();
+
+        }
+
+
+        // 更新購買數量及金額
+
+        function updateQuantity() {
+
+            const stock = selectedVariant
+                ? Number(selectedVariant.stock)
+                : 0;
+
+            document.getElementById(
+                "quantity"
+            ).value = quantity;
+
+            document.getElementById(
+                "subtotal"
+            ).textContent = formatPrice(
+                Number(currentProduct.price) * quantity
+            );
+
+            document.getElementById(
+                "minus-button"
+            ).disabled = quantity <= 1 || isAdding;
+
+            document.getElementById(
+                "plus-button"
+            ).disabled = quantity >= stock || isAdding;
+
+            const unavailable =
+                stock <= 0 || quantity <= 0 || isAdding;
+
+            document.getElementById(
+                "add-cart-button"
+            ).disabled = unavailable;
+
+            document.getElementById(
+                "buy-now-button"
+            ).disabled = unavailable;
+
+            document.querySelectorAll(
+                ".variant-button"
+            ).forEach(button => {
+                button.disabled = isAdding;
+            });
+
+        }
+
+
+        // 顯示操作訊息
+
+        function showMessage(text, type = "") {
+
+            const message =
+                document.getElementById("message");
+
+            message.textContent = text;
+            message.className = "message " + type;
+
+        }
+
+
+        // 加入購物車
+
+        async function addToCart(buyNow = false) {
+
+            if (
+                isAdding ||
+                !selectedVariant ||
+                !Number.isInteger(quantity) ||
+                quantity <= 0
+            ) return;
+
+            isAdding = true;
+
+            const variantId = selectedVariant.id;
+            const requestedQuantity = quantity;
+
+            updateQuantity();
+            showMessage("正在確認商品庫存...");
+
+            try {
+
+                // 重新查詢最新商品及庫存
+
+                const [productResult, variantResult] =
+                    await Promise.all([
+
+                        db.from("products")
+                            .select(
+                                "id, name, price, image_url"
+                            )
+                            .eq("id", productId)
+                            .eq("is_active", true)
+                            .maybeSingle(),
+
+                        db.from("product_variants")
+                            .select(
+                                "id, product_id, color, size, stock"
+                            )
+                            .eq("id", variantId)
+                            .eq("product_id", productId)
+                            .maybeSingle()
+
+                    ]);
+
+                if (productResult.error) {
+                    throw productResult.error;
+                }
+
+                if (variantResult.error) {
+                    throw variantResult.error;
+                }
+
+                const product = productResult.data;
+                const latestVariant = variantResult.data;
+
+                if (!product || !latestVariant) {
+
+                    showMessage(
+                        "商品已下架或規格不存在，請重新整理頁面。",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+                // 更新最新庫存與價格
+
+                selectedVariant.stock =
+                    latestVariant.stock;
+
+                currentProduct.price = product.price;
+
+                document.getElementById(
+                    "product-price"
+                ).textContent = formatPrice(product.price);
+
+                const cart = getCart();
+
+                const existingItem = cart.find(
+                    item =>
+                        String(item.variant_id) ===
+                        String(latestVariant.id)
+                );
+
+                const existingQuantity = existingItem
+                    ? Number(existingItem.quantity)
+                    : 0;
+
+                const totalQuantity =
+                    existingQuantity + requestedQuantity;
+
+                if (
+                    totalQuantity >
+                    Number(latestVariant.stock)
+                ) {
+
+                    showMessage(
+                        `庫存不足，目前剩餘 ${latestVariant.stock} 件，購物車已有 ${existingQuantity} 件。`,
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+                const cartItem = {
+
+                    product_id: product.id,
+
+                    variant_id: latestVariant.id,
+
+                    name: product.name,
+
+                    price: Number(product.price),
+
+                    image_url: product.image_url,
+
+                    color: latestVariant.color,
+
+                    size: latestVariant.size,
+
+                    quantity: totalQuantity
+
+                };
+
+                if (existingItem) {
+
+                    Object.assign(
+                        existingItem,
+                        cartItem
+                    );
+
+                } else {
+
+                    cart.push(cartItem);
+
+                }
+
+                saveCart(cart);
+
+                showMessage(
+                    "成功加入購物車！",
+                    "success"
+                );
+
+                if (buyNow) {
+
+                    window.location.href = "cart.html";
+
+                }
+
+            } catch (error) {
+
+                console.error("加入購物車失敗：", error);
+
+                showMessage(
+                    "加入購物車失敗，請稍後再試。",
+                    "error"
+                );
+
+            } finally {
+
+                isAdding = false;
+                updateSelection();
+
+            }
+
+        }
+
+
+        // 監聽使用者操作
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            () => {
+
+                document.getElementById("minus-button")
+                    .addEventListener("click", () => {
+
+                        if (quantity > 1) {
+
+                            quantity--;
+                            updateQuantity();
+                            showMessage("");
+
+                        }
+
+                    });
+
+                document.getElementById("plus-button")
+                    .addEventListener("click", () => {
+
+                        if (
+                            selectedVariant &&
+                            quantity < Number(
+                                selectedVariant.stock
+                            )
+                        ) {
+
+                            quantity++;
+                            updateQuantity();
+                            showMessage("");
+
+                        }
+
+                    });
+
+                document.getElementById("add-cart-button")
+                    .addEventListener(
+                        "click",
+                        () => addToCart(false)
+                    );
+
+                document.getElementById("buy-now-button")
+                    .addEventListener(
+                        "click",
+                        () => addToCart(true)
+                    );
+
+                loadProduct();
+
+            }
+        );
+
+    </script>
+
+    <style>
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+
+</body>
+</html>
