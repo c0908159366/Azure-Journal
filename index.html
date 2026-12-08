@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Azure Journal 海洋飾品與生活選物">
+    <title>Azure Journal | 海洋飾品選物</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- 頂部公告 -->
+    <div class="announcement">
+        AZURE JOURNAL — A LITTLE MORE BLUE.
+    </div>
+
+    <!-- 網站導覽列 -->
+    <header class="header">
+        <a href="index.html" class="logo">
+            Azure Journal.
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">首頁</a>
+            <a href="shop.html">所有商品</a>
+            <a href="#categories">商品分類</a>
+            <a href="#about">品牌故事</a>
+        </nav>
+
+        <a href="cart.html" class="cart-link">
+            購物車 (<span id="cart-count">0</span>)
+        </a>
+    </header>
+
+    <main>
+
+        <!-- 首頁主視覺 -->
+        <section class="hero">
+            <div class="hero-content">
+                <p class="eyebrow">VOL. 01 — SUMMER ARCHIVE</p>
+                <h1>A little<br>more blue.</h1>
+                <p>把夏日的海洋，收藏進日常。</p>
+                <a href="shop.html" class="primary-button">
+                    探索商品 ↗
+                </a>
+            </div>
+        </section>
+
+        <!-- 商品分類 -->
+        <section id="categories" class="section">
+            <p class="eyebrow">01 / COLLECTIONS</p>
+            <h2>Shop by Category</h2>
+            <p>探索你的海洋收藏</p>
+
+            <div id="category-list" class="category-grid">
+                <p>商品分類載入中...</p>
+            </div>
+        </section>
+
+        <!-- 商品展示 -->
+        <section id="featured" class="section">
+            <p class="eyebrow">02 / THE SUMMER EDIT</p>
+            <h2>Featured Products</h2>
+            <p>精選商品</p>
+
+            <div id="product-list" class="product-grid">
+                <p>商品載入中...</p>
+            </div>
+
+            <a href="shop.html" class="secondary-button">
+                查看所有商品 ↗
+            </a>
+        </section>
+
+        <!-- 品牌故事 -->
+        <section id="about" class="about-section">
+            <p class="eyebrow">03 / OUR JOURNAL</p>
+            <h2>The sea within us.</h2>
+            <p>
+                每個人心中，都有一片屬於自己的海洋。
+            </p>
+            <p>
+                Azure Journal 將海洋的色彩、自由與浪漫，
+                化為日常生活中的小小收藏。
+            </p>
+        </section>
+
+    </main>
+
+    <!-- 網站頁尾 -->
+    <footer class="footer">
+        <h2>Azure Journal.</h2>
+        <p>Ocean-inspired accessories.</p>
+
+        <div class="footer-links">
+            <a href="shop.html">所有商品</a>
+            <a href="cart.html">購物車</a>
+            <a href="#about">品牌故事</a>
+            <a href="login.html">管理員登入</a>
+        </div>
+
+        <p>© 2026 Azure Journal.</p>
+    </footer>
+
+    <!-- Supabase 套件 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- 網站程式 -->
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+
+</body>
+</html>
