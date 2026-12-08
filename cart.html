@@ -1,0 +1,1152 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>購物車 | Azure Journal</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .cart-banner {
+            padding: 60px 6%;
+            background: var(--light-blue);
+            color: var(--primary);
+        }
+
+        .cart-banner h1 {
+            font-size: clamp(40px, 7vw, 90px);
+            line-height: 1.2;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+            gap: 40px;
+            align-items: start;
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 120px minmax(0, 1fr) auto;
+            gap: 20px;
+            padding: 25px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-image {
+            width: 120px;
+            aspect-ratio: 1;
+            background: var(--light-blue);
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+        }
+
+        .cart-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .cart-item-name {
+            color: var(--primary);
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .cart-variant {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .cart-quantity {
+            display: flex;
+            align-items: center;
+            margin-top: 12px;
+        }
+
+        .cart-quantity button {
+            width: 35px;
+            height: 35px;
+            border: 1px solid var(--border);
+            background: var(--light-blue);
+            color: var(--primary);
+        }
+
+        .cart-quantity span {
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .cart-item-total {
+            text-align: right;
+            color: var(--primary);
+        }
+
+        .remove-button,
+        .clear-button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            text-decoration: underline;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .remove-button:hover,
+        .clear-button:hover {
+            color: #c0392b;
+        }
+
+        .cart-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .order-summary {
+            background: var(--light-blue);
+            padding: 30px;
+            position: sticky;
+            top: 150px;
+        }
+
+        .order-summary h2 {
+            font-size: 25px;
+            margin-bottom: 25px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .summary-total {
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+            margin-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .checkout-button {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .cart-warning {
+            color: #c0392b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .cart-stock {
+            color: #21834b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .empty-cart p {
+            margin: 20px 0;
+        }
+
+        #cart-message {
+            margin: 15px 0;
+            color: #c0392b;
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary {
+                position: static;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .cart-item {
+                grid-template-columns: 80px minmax(0, 1fr);
+                gap: 12px;
+            }
+
+            .cart-image {
+                width: 80px;
+            }
+
+            .cart-item-total {
+                grid-column: 2;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+
+            .remove-button {
+                margin-top: 0;
+            }
+
+            .order-summary {
+                padding: 20px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        AZURE JOURNAL — A LITTLE MORE BLUE.
+    </div>
+
+    <header class="header">
+
+        <a href="index.html" class="logo">
+            Azure Journal.
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">首頁</a>
+            <a href="shop.html">所有商品</a>
+            <a href="index.html#categories">商品分類</a>
+            <a href="index.html#about">品牌故事</a>
+        </nav>
+
+        <a href="cart.html" class="cart-link">
+            購物車 (<span id="cart-count">0</span>)
+        </a>
+
+    </header>
+
+    <main>
+
+        <section class="cart-banner">
+
+            <p class="eyebrow">
+                YOUR OCEAN COLLECTION
+            </p>
+
+            <h1>Shopping Bag.</h1>
+
+            <p>你的海洋收藏</p>
+
+        </section>
+
+        <section class="section">
+
+            <p id="cart-message" role="status"></p>
+
+            <div id="cart-loading">
+                正在確認商品價格與庫存...
+            </div>
+
+            <!-- 空購物車 -->
+
+            <div id="empty-cart"
+                 class="empty-cart"
+                 hidden>
+
+                <h2>你的購物車是空的</h2>
+
+                <p>去尋找屬於你的海洋收藏吧！</p>
+
+                <a href="shop.html"
+                   class="primary-button">
+                    開始購物 ↗
+                </a>
+
+            </div>
+
+            <!-- 購物車內容 -->
+
+            <div id="cart-content"
+                 class="cart-layout"
+                 hidden>
+
+                <div>
+
+                    <h2>購物清單</h2>
+
+                    <div id="cart-items"></div>
+
+                    <div class="cart-actions">
+
+                        <a href="shop.html"
+                           class="secondary-button">
+                            ← 繼續購物
+                        </a>
+
+                        <button type="button"
+                                id="clear-cart-button"
+                                class="clear-button">
+                            清空購物車
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- 訂單摘要 -->
+
+                <aside class="order-summary">
+
+                    <h2>訂單摘要</h2>
+
+                    <div class="summary-row">
+
+                        <span>商品數量</span>
+
+                        <span id="summary-count">
+                            0 件
+                        </span>
+
+                    </div>
+
+                    <div class="summary-row">
+
+                        <span>商品小計</span>
+
+                        <span id="summary-subtotal">
+                            NT$ 0
+                        </span>
+
+                    </div>
+
+                    <div class="summary-row">
+
+                        <span>運費</span>
+
+                        <span>暫不計入</span>
+
+                    </div>
+
+                    <div class="summary-row summary-total">
+
+                        <span>總金額</span>
+
+                        <span id="summary-total">
+                            NT$ 0
+                        </span>
+
+                    </div>
+
+                    <button type="button"
+                            id="checkout-button"
+                            class="primary-button checkout-button"
+                            disabled>
+
+                        前往結帳 ↗
+
+                    </button>
+
+                    <p id="checkout-warning"
+                       class="cart-warning">
+                    </p>
+
+                </aside>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+
+        <h2>Azure Journal.</h2>
+
+        <p>Ocean-inspired accessories.</p>
+
+        <div class="footer-links">
+
+            <a href="index.html">首頁</a>
+            <a href="shop.html">所有商品</a>
+            <a href="cart.html">購物車</a>
+            <a href="login.html">管理員登入</a>
+
+        </div>
+
+        <p>© 2026 Azure Journal.</p>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+
+    <script>
+
+        // 購物車狀態
+
+        let cartItems = [];
+        let isLoading = false;
+        let verificationFailed = false;
+
+
+        // 顯示訊息
+
+        function showCartMessage(message) {
+
+            document.getElementById(
+                "cart-message"
+            ).textContent = message;
+
+        }
+
+
+        // 儲存購物車
+
+        function persistCart() {
+
+            const data = cartItems.map(item => ({
+
+                product_id: item.product_id,
+                variant_id: item.variant_id,
+                name: item.name,
+                price: item.price,
+                image_url: item.image_url,
+                color: item.color,
+                size: item.size,
+                quantity: item.quantity
+
+            }));
+
+            saveCart(data);
+
+        }
+
+
+        // 重新確認商品價格與庫存
+
+        async function refreshCart() {
+
+            if (isLoading) return false;
+
+            isLoading = true;
+            verificationFailed = false;
+
+            document.getElementById(
+                "checkout-button"
+            ).disabled = true;
+
+            document.getElementById(
+                "cart-loading"
+            ).hidden = false;
+
+            showCartMessage("");
+
+            try {
+
+                // 取得並整理本機購物車
+
+                const merged = new Map();
+
+                for (const item of getCart()) {
+
+                    if (!item || typeof item !== "object") {
+                        continue;
+                    }
+
+                    const id = String(item.variant_id);
+
+                    const quantity = Number(item.quantity);
+
+                    if (
+                        !/^[1-9]\d*$/.test(id) ||
+                        !Number.isSafeInteger(quantity) ||
+                        quantity <= 0
+                    ) {
+                        continue;
+                    }
+
+                    if (merged.has(id)) {
+
+                        const previous = merged.get(id);
+
+                        const sum =
+                            previous.quantity + quantity;
+
+                        if (Number.isSafeInteger(sum)) {
+                            previous.quantity = sum;
+                        }
+
+                    } else {
+
+                        merged.set(id, {
+                            ...item,
+                            variant_id: id,
+                            quantity
+                        });
+
+                    }
+
+                }
+
+                cartItems = [...merged.values()];
+
+
+                // 購物車沒有商品
+
+                if (cartItems.length === 0) {
+
+                    persistCart();
+
+                    return true;
+
+                }
+
+
+                // 取得所有規格 ID
+
+                const variantIds = cartItems.map(
+                    item => item.variant_id
+                );
+
+
+                // 從資料庫取得最新規格
+
+                const {
+                    data: variants,
+                    error: variantError
+                } = await db
+                    .from("product_variants")
+                    .select(
+                        "id, product_id, color, size, stock"
+                    )
+                    .in("id", variantIds);
+
+                if (variantError) throw variantError;
+
+
+                // 取得對應商品 ID
+
+                const productIds = [
+                    ...new Set(
+                        variants.map(v => v.product_id)
+                    )
+                ];
+
+                let products = [];
+
+                if (productIds.length > 0) {
+
+                    const {
+                        data,
+                        error
+                    } = await db
+                        .from("products")
+                        .select(
+                            "id, name, price, image_url, is_active"
+                        )
+                        .in("id", productIds)
+                        .eq("is_active", true);
+
+                    if (error) throw error;
+
+                    products = data || [];
+
+                }
+
+
+                // 更新購物車商品資料
+
+                let priceChanged = false;
+
+                cartItems = cartItems.map(item => {
+
+                    const variant = variants.find(
+                        v =>
+                            String(v.id) ===
+                            String(item.variant_id)
+                    );
+
+                    const product = variant
+                        ? products.find(
+                            p =>
+                                String(p.id) ===
+                                String(variant.product_id)
+                        )
+                        : null;
+
+
+                    // 商品下架或規格不存在
+
+                    if (!variant || !product) {
+
+                        return {
+
+                            ...item,
+                            stock: 0,
+                            unavailable: true
+
+                        };
+
+                    }
+
+
+                    // 確認價格是否有變動
+
+                    if (
+                        Number(item.price) !==
+                        Number(product.price)
+                    ) {
+
+                        priceChanged = true;
+
+                    }
+
+
+                    // 使用資料庫的最新資訊
+
+                    return {
+
+                        product_id: product.id,
+                        variant_id: variant.id,
+
+                        name: product.name,
+                        price: Number(product.price),
+                        image_url: product.image_url,
+
+                        color: variant.color,
+                        size: variant.size,
+
+                        quantity: item.quantity,
+                        stock: Number(variant.stock),
+
+                        unavailable: false
+
+                    };
+
+                });
+
+                persistCart();
+
+                if (priceChanged) {
+
+                    showCartMessage(
+                        "部分商品價格已更新，請確認最新金額。"
+                    );
+
+                }
+
+                return true;
+
+            } catch (error) {
+
+                console.error(
+                    "購物車驗證失敗：",
+                    error
+                );
+
+                verificationFailed = true;
+
+                showCartMessage(
+                    "目前無法確認商品價格與庫存，請重新整理頁面後再試。"
+                );
+
+                return false;
+
+            } finally {
+
+                isLoading = false;
+
+                document.getElementById(
+                    "cart-loading"
+                ).hidden = true;
+
+                renderCart();
+
+            }
+
+        }
+
+
+        // 顯示購物車
+
+        function renderCart() {
+
+            const empty = document.getElementById(
+                "empty-cart"
+            );
+
+            const content = document.getElementById(
+                "cart-content"
+            );
+
+            const container = document.getElementById(
+                "cart-items"
+            );
+
+            empty.hidden = cartItems.length > 0;
+            content.hidden = cartItems.length === 0;
+
+            container.innerHTML = "";
+
+            if (cartItems.length === 0) {
+
+                updateCartCount();
+
+                return;
+
+            }
+
+
+            // 逐項顯示商品
+
+            cartItems.forEach((item, index) => {
+
+                const imageURL =
+                    safeImageURL(item.image_url);
+
+                const image = imageURL
+                    ? `<img
+                        src="${escapeHTML(imageURL)}"
+                        alt="${escapeHTML(item.name)}"
+                    >`
+                    : "暫無圖片";
+
+                const price = Number(item.price);
+
+                const validPrice =
+                    Number.isFinite(price) && price >= 0;
+
+                const subtotal = validPrice
+                    ? price * item.quantity
+                    : 0;
+
+                let stockMessage = "";
+
+                if (verificationFailed) {
+
+                    stockMessage = `
+                        <p class="cart-warning">
+                            尚未確認最新庫存
+                        </p>
+                    `;
+
+                } else if (item.unavailable) {
+
+                    stockMessage = `
+                        <p class="cart-warning">
+                            此商品已下架或規格不存在
+                        </p>
+                    `;
+
+                } else if (item.stock <= 0) {
+
+                    stockMessage = `
+                        <p class="cart-warning">
+                            此商品目前已售完
+                        </p>
+                    `;
+
+                } else if (item.quantity > item.stock) {
+
+                    stockMessage = `
+                        <p class="cart-warning">
+                            庫存不足，目前剩餘
+                            ${item.stock} 件
+                        </p>
+                    `;
+
+                } else {
+
+                    stockMessage = `
+                        <p class="cart-stock">
+                            剩餘庫存：${item.stock} 件
+                        </p>
+                    `;
+
+                }
+
+                const row = document.createElement("div");
+
+                row.className = "cart-item";
+
+                row.innerHTML = `
+
+                    <a class="cart-image"
+                       href="product.html?id=${encodeURIComponent(item.product_id)}">
+
+                        ${image}
+
+                    </a>
+
+                    <div>
+
+                        <a class="cart-item-name"
+                           href="product.html?id=${encodeURIComponent(item.product_id)}">
+
+                            ${escapeHTML(item.name || "未知商品")}
+
+                        </a>
+
+                        <p class="cart-variant">
+
+                            ${escapeHTML(item.color)}
+                            /
+                            ${escapeHTML(item.size)}
+
+                        </p>
+
+                        <p>
+                            單價：
+                            ${validPrice ? formatPrice(price) : "待確認"}
+                        </p>
+
+                        ${stockMessage}
+
+                        <div class="cart-quantity">
+
+                            <button type="button"
+                                    data-action="minus"
+                                    aria-label="減少數量"
+                                    ${item.quantity <= 1 ? "disabled" : ""}>
+                                −
+                            </button>
+
+                            <span>${item.quantity}</span>
+
+                            <button type="button"
+                                    data-action="plus"
+                                    aria-label="增加數量"
+                                    ${
+                                        verificationFailed ||
+                                        item.unavailable ||
+                                        item.quantity >= item.stock
+                                        ? "disabled"
+                                        : ""
+                                    }>
+                                ＋
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <div class="cart-item-total">
+
+                        <strong>
+                            ${validPrice ? formatPrice(subtotal) : "待確認"}
+                        </strong>
+
+                        <button type="button"
+                                data-action="remove"
+                                class="remove-button">
+                            移除商品
+                        </button>
+
+                    </div>
+
+                `;
+
+                const img = row.querySelector("img");
+
+                if (img) {
+
+                    img.onerror = () => {
+
+                        row.querySelector(
+                            ".cart-image"
+                        ).textContent = "圖片無法顯示";
+
+                    };
+
+                }
+
+                row.querySelector(
+                    '[data-action="minus"]'
+                ).onclick = () => {
+
+                    changeQuantity(index, -1);
+
+                };
+
+                row.querySelector(
+                    '[data-action="plus"]'
+                ).onclick = () => {
+
+                    changeQuantity(index, 1);
+
+                };
+
+                row.querySelector(
+                    '[data-action="remove"]'
+                ).onclick = () => {
+
+                    removeItem(index);
+
+                };
+
+                container.appendChild(row);
+
+            });
+
+            updateSummary();
+
+        }
+
+
+        // 修改商品數量
+
+        function changeQuantity(index, change) {
+
+            if (isLoading) return;
+
+            const item = cartItems[index];
+
+            if (!item) return;
+
+            const nextQuantity =
+                item.quantity + change;
+
+            if (nextQuantity < 1) return;
+
+            if (
+                change > 0 &&
+                (
+                    verificationFailed ||
+                    item.unavailable ||
+                    nextQuantity > item.stock
+                )
+            ) {
+
+                showCartMessage("商品庫存不足或尚未確認。");
+
+                return;
+
+            }
+
+            item.quantity = nextQuantity;
+
+            persistCart();
+
+            renderCart();
+
+        }
+
+
+        // 移除單項商品
+
+        function removeItem(index) {
+
+            if (isLoading) return;
+
+            cartItems.splice(index, 1);
+
+            persistCart();
+
+            renderCart();
+
+        }
+
+
+        // 清空購物車
+
+        function clearCart() {
+
+            if (isLoading) return;
+
+            if (!window.confirm(
+                "確定要清空購物車嗎？"
+            )) return;
+
+            cartItems = [];
+
+            persistCart();
+
+            showCartMessage("");
+
+            renderCart();
+
+        }
+
+
+        // 更新訂單摘要
+
+        function updateSummary() {
+
+            const count = cartItems.reduce(
+                (sum, item) => sum + item.quantity,
+                0
+            );
+
+            const total = cartItems.reduce(
+                (sum, item) => {
+
+                    const price = Number(item.price);
+
+                    if (
+                        item.unavailable ||
+                        !Number.isFinite(price) ||
+                        price < 0
+                    ) {
+                        return sum;
+                    }
+
+                    return sum + price * item.quantity;
+
+                },
+                0
+            );
+
+            document.getElementById(
+                "summary-count"
+            ).textContent = `${count} 件`;
+
+            document.getElementById(
+                "summary-subtotal"
+            ).textContent = formatPrice(total);
+
+            document.getElementById(
+                "summary-total"
+            ).textContent = formatPrice(total);
+
+
+            // 檢查是否可以結帳
+
+            const hasInvalidItem = cartItems.some(
+                item =>
+                    item.unavailable ||
+                    !Number.isFinite(item.stock) ||
+                    item.stock <= 0 ||
+                    item.quantity > item.stock ||
+                    !Number.isFinite(Number(item.price)) ||
+                    Number(item.price) < 0
+            );
+
+            const cannotCheckout =
+                isLoading ||
+                verificationFailed ||
+                hasInvalidItem ||
+                cartItems.length === 0;
+
+            document.getElementById(
+                "checkout-button"
+            ).disabled = cannotCheckout;
+
+            const warning = document.getElementById(
+                "checkout-warning"
+            );
+
+            if (verificationFailed) {
+
+                warning.textContent =
+                    "尚未確認最新價格與庫存，暫時無法結帳。";
+
+            } else if (hasInvalidItem) {
+
+                warning.textContent =
+                    "請先調整庫存不足的商品數量，或移除已下架及售完商品。";
+
+            } else {
+
+                warning.textContent = "";
+
+            }
+
+            updateCartCount();
+
+        }
+
+
+        // 前往結帳
+
+        async function proceedToCheckout() {
+
+            // 結帳前再次確認最新價格及庫存
+
+            const previousPrices = JSON.stringify(
+                cartItems.map(item => [
+                    String(item.variant_id),
+                    Number(item.price)
+                ])
+            );
+
+            const success = await refreshCart();
+
+            if (!success) return;
+
+            if (
+                document.getElementById(
+                    "checkout-button"
+                ).disabled
+            ) return;
+
+            const latestPrices = JSON.stringify(
+                cartItems.map(item => [
+                    String(item.variant_id),
+                    Number(item.price)
+                ])
+            );
+
+            if (previousPrices !== latestPrices) {
+
+                showCartMessage(
+                    "商品價格已變動，請確認金額後再次點擊結帳。"
+                );
+
+                return;
+
+            }
+
+            window.location.href = "checkout.html";
+
+        }
+
+
+        // 網頁載入後執行
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            () => {
+
+                document.getElementById(
+                    "clear-cart-button"
+                ).addEventListener(
+                    "click",
+                    clearCart
+                );
+
+                document.getElementById(
+                    "checkout-button"
+                ).addEventListener(
+                    "click",
+                    proceedToCheckout
+                );
+
+                refreshCart();
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>
