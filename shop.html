@@ -1,0 +1,544 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>所有商品 | Azure Journal</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .shop-banner {
+            background: var(--light-blue);
+            padding: 60px 6%;
+            color: var(--primary);
+        }
+
+        .shop-banner h1 {
+            font-size: clamp(40px, 7vw, 90px);
+            line-height: 1.2;
+        }
+
+        .shop-layout {
+            display: grid;
+            grid-template-columns: 200px minmax(0, 1fr);
+            gap: 40px;
+        }
+
+        .shop-sidebar h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .filter-button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text);
+            text-align: left;
+            transition: 0.2s;
+        }
+
+        .filter-button:hover {
+            background: var(--light-blue);
+        }
+
+        .filter-button.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .shop-toolbar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .shop-toolbar input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .shop-toolbar select {
+            width: 180px;
+        }
+
+        .result-count {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .shop-products {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        @media (max-width: 900px) {
+            .shop-layout {
+                grid-template-columns: 150px minmax(0, 1fr);
+                gap: 20px;
+            }
+
+            .shop-products {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .shop-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .shop-sidebar h3 {
+                margin-bottom: 10px;
+            }
+
+            #shop-categories {
+                display: flex;
+                gap: 8px;
+                overflow-x: auto;
+            }
+
+            .filter-button {
+                width: auto;
+                white-space: nowrap;
+            }
+
+            .shop-toolbar {
+                flex-direction: column;
+            }
+
+            .shop-toolbar select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        AZURE JOURNAL — A LITTLE MORE BLUE.
+    </div>
+
+    <header class="header">
+
+        <a href="index.html" class="logo">
+            Azure Journal.
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">首頁</a>
+            <a href="shop.html">所有商品</a>
+            <a href="index.html#categories">商品分類</a>
+            <a href="index.html#about">品牌故事</a>
+        </nav>
+
+        <a href="cart.html" class="cart-link">
+            購物車 (<span id="cart-count">0</span>)
+        </a>
+
+    </header>
+
+    <main>
+
+        <section class="shop-banner">
+            <p class="eyebrow">THE AZURE COLLECTION</p>
+            <h1>All Collections.</h1>
+            <p>探索屬於你的海洋收藏。</p>
+        </section>
+
+        <section class="section shop-layout">
+
+            <!-- 左側商品分類 -->
+
+            <aside class="shop-sidebar">
+
+                <h3>商品分類</h3>
+
+                <div id="shop-categories">
+                    <p>分類載入中...</p>
+                </div>
+
+            </aside>
+
+            <!-- 右側商品列表 -->
+
+            <div>
+
+                <div class="shop-toolbar">
+
+                    <input
+                        type="search"
+                        id="search-input"
+                        placeholder="搜尋商品名稱..."
+                        aria-label="搜尋商品名稱"
+                    >
+
+                    <select
+                        id="sort-select"
+                        aria-label="商品排序"
+                    >
+                        <option value="newest">
+                            最新上架
+                        </option>
+
+                        <option value="price-low">
+                            價格：低到高
+                        </option>
+
+                        <option value="price-high">
+                            價格：高到低
+                        </option>
+
+                        <option value="oldest">
+                            最早上架
+                        </option>
+                    </select>
+
+                </div>
+
+                <p id="result-count" class="result-count">
+                    商品載入中...
+                </p>
+
+                <div
+                    id="shop-products"
+                    class="product-grid shop-products"
+                >
+                    <p>商品載入中...</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+
+        <h2>Azure Journal.</h2>
+        <p>Ocean-inspired accessories.</p>
+
+        <div class="footer-links">
+            <a href="index.html">首頁</a>
+            <a href="shop.html">所有商品</a>
+            <a href="cart.html">購物車</a>
+            <a href="login.html">管理員登入</a>
+        </div>
+
+        <p>© 2026 Azure Journal.</p>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+
+    <script>
+
+        // 儲存商品與分類資料
+
+        let allProducts = [];
+        let allCategories = [];
+
+        // 讀取網址中的商品分類
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        let selectedCategory =
+            params.get("category") || "all";
+
+
+        // 從 Supabase 取得資料
+
+        async function initializeShop() {
+
+            try {
+
+                const [categoryResult, productResult] =
+                    await Promise.all([
+
+                        db.from("categories")
+                            .select("id, name")
+                            .order("id"),
+
+                        db.from("products")
+                            .select(
+                                "id, name, price, image_url, category_id, created_at"
+                            )
+                            .eq("is_active", true)
+                            .order("created_at", {
+                                ascending: false
+                            })
+
+                    ]);
+
+                if (categoryResult.error) {
+                    throw categoryResult.error;
+                }
+
+                if (productResult.error) {
+                    throw productResult.error;
+                }
+
+                allCategories = categoryResult.data || [];
+                allProducts = productResult.data || [];
+
+                // 避免網址帶入不存在的分類
+
+                if (
+                    selectedCategory !== "all" &&
+                    !allCategories.some(
+                        category =>
+                            String(category.id) === selectedCategory
+                    )
+                ) {
+                    selectedCategory = "all";
+                }
+
+                renderCategories();
+                renderProducts();
+
+            } catch (error) {
+
+                console.error("商品載入失敗：", error);
+
+                document.getElementById(
+                    "shop-products"
+                ).textContent =
+                    "商品載入失敗，請稍後再試。";
+
+                document.getElementById(
+                    "shop-categories"
+                ).textContent =
+                    "分類載入失敗";
+
+                document.getElementById(
+                    "result-count"
+                ).textContent =
+                    "無法取得商品資料";
+
+            }
+
+        }
+
+
+        // 顯示商品分類
+
+        function renderCategories() {
+
+            const container =
+                document.getElementById("shop-categories");
+
+            const categories = [
+                { id: "all", name: "所有商品" },
+                ...allCategories
+            ];
+
+            container.innerHTML = "";
+
+            categories.forEach(category => {
+
+                const button =
+                    document.createElement("button");
+
+                button.type = "button";
+                button.className = "filter-button";
+                button.textContent = category.name;
+
+                const active =
+                    selectedCategory === String(category.id);
+
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-pressed", active);
+
+                button.addEventListener("click", () => {
+                    selectCategory(String(category.id));
+                });
+
+                container.appendChild(button);
+
+            });
+
+        }
+
+
+        // 切換商品分類
+
+        function selectCategory(categoryId) {
+
+            selectedCategory = categoryId;
+
+            const url = new URL(window.location.href);
+
+            if (categoryId === "all") {
+
+                url.searchParams.delete("category");
+
+            } else {
+
+                url.searchParams.set(
+                    "category",
+                    categoryId
+                );
+
+            }
+
+            window.history.replaceState(
+                {},
+                "",
+                url
+            );
+
+            renderCategories();
+            renderProducts();
+
+        }
+
+
+        // 搜尋、篩選及排序商品
+
+        function renderProducts() {
+
+            const keyword = document
+                .getElementById("search-input")
+                .value
+                .trim()
+                .toLowerCase();
+
+            const sortValue = document
+                .getElementById("sort-select")
+                .value;
+
+            let products = [...allProducts];
+
+
+            // 分類篩選
+
+            if (selectedCategory !== "all") {
+
+                products = products.filter(product =>
+                    String(product.category_id) ===
+                    selectedCategory
+                );
+
+            }
+
+
+            // 關鍵字搜尋
+
+            if (keyword) {
+
+                products = products.filter(product =>
+                    product.name
+                        .toLowerCase()
+                        .includes(keyword)
+                );
+
+            }
+
+
+            // 商品排序
+
+            switch (sortValue) {
+
+                case "price-low":
+
+                    products.sort(
+                        (a, b) => Number(a.price) - Number(b.price)
+                    );
+
+                    break;
+
+                case "price-high":
+
+                    products.sort(
+                        (a, b) => Number(b.price) - Number(a.price)
+                    );
+
+                    break;
+
+                case "oldest":
+
+                    products.sort(
+                        (a, b) =>
+                            new Date(a.created_at) -
+                            new Date(b.created_at)
+                    );
+
+                    break;
+
+                default:
+
+                    products.sort(
+                        (a, b) =>
+                            new Date(b.created_at) -
+                            new Date(a.created_at)
+                    );
+
+            }
+
+
+            // 顯示商品數量
+
+            document.getElementById(
+                "result-count"
+            ).textContent =
+                `共 ${products.length} 件商品`;
+
+
+            // 顯示商品
+
+            const container =
+                document.getElementById("shop-products");
+
+            if (products.length === 0) {
+
+                container.textContent =
+                    "沒有符合條件的商品。";
+
+                return;
+
+            }
+
+            container.innerHTML = products
+                .map(createProductCard)
+                .join("");
+
+        }
+
+
+        // 監聽使用者操作
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            () => {
+
+                document.getElementById("search-input")
+                    .addEventListener(
+                        "input",
+                        renderProducts
+                    );
+
+                document.getElementById("sort-select")
+                    .addEventListener(
+                        "change",
+                        renderProducts
+                    );
+
+                initializeShop();
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>
