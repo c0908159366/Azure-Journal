@@ -1,0 +1,1541 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>結帳 | Azure Journal</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        .checkout-banner {
+            padding: 60px 6%;
+            background: var(--light-blue);
+            color: var(--primary);
+        }
+
+        .checkout-banner h1 {
+            font-size: clamp(40px, 7vw, 90px);
+            line-height: 1.2;
+        }
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+            gap: 40px;
+            align-items: start;
+        }
+
+        .checkout-section {
+            border: 1px solid var(--border);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .checkout-section h2 {
+            color: var(--primary);
+            font-size: 22px;
+            margin-bottom: 25px;
+        }
+
+        .required {
+            color: #c0392b;
+        }
+
+        .delivery-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            cursor: pointer;
+        }
+
+        .delivery-option input,
+        .confirm-option input {
+            width: auto;
+        }
+
+        .delivery-fields {
+            margin-top: 20px;
+        }
+
+        .order-summary {
+            background: var(--light-blue);
+            padding: 25px;
+            position: sticky;
+            top: 130px;
+        }
+
+        .order-summary h2 {
+            color: var(--primary);
+            margin-bottom: 25px;
+        }
+
+        .checkout-item {
+            display: grid;
+            grid-template-columns: 65px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .checkout-image {
+            width: 65px;
+            aspect-ratio: 1;
+            background: white;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+            font-size: 12px;
+        }
+
+        .checkout-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .checkout-item-name {
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .checkout-variant {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+
+        .summary-total {
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .confirm-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        #submit-order {
+            width: 100%;
+        }
+
+        .checkout-notice {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 15px;
+        }
+
+        .checkout-error {
+            color: #c0392b;
+            font-size: 14px;
+            margin: 15px 0;
+            white-space: pre-wrap;
+        }
+
+        .order-success {
+            max-width: 650px;
+            margin: 0 auto;
+            text-align: center;
+            padding: 50px 25px;
+            background: var(--light-blue);
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            display: grid;
+            place-items: center;
+            border: 2px solid var(--primary);
+            border-radius: 50%;
+            margin: 0 auto 25px;
+            font-size: 40px;
+            color: var(--primary);
+        }
+
+        .order-success h2 {
+            font-size: 35px;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .success-details {
+            background: white;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: left;
+        }
+
+        .success-details p {
+            margin: 12px 0;
+        }
+
+        .success-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        @media (max-width: 900px) {
+
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary {
+                position: static;
+            }
+
+        }
+
+        @media (max-width: 600px) {
+
+            .checkout-section,
+            .order-summary {
+                padding: 18px;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        AZURE JOURNAL — A LITTLE MORE BLUE.
+    </div>
+
+    <header class="header">
+
+        <a href="index.html" class="logo">
+            Azure Journal.
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">首頁</a>
+            <a href="shop.html">所有商品</a>
+            <a href="index.html#categories">商品分類</a>
+            <a href="index.html#about">品牌故事</a>
+        </nav>
+
+        <a href="cart.html" class="cart-link">
+            購物車 (<span id="cart-count">0</span>)
+        </a>
+
+    </header>
+
+    <main>
+
+        <section class="checkout-banner">
+
+            <p class="eyebrow">THE FINAL STEP</p>
+
+            <h1>Checkout.</h1>
+
+            <p>完成你的海洋收藏。</p>
+
+        </section>
+
+        <section class="section">
+
+            <div id="checkout-loading">
+                正在確認訂單商品...
+            </div>
+
+            <div id="checkout-blocked" hidden>
+
+                <p id="blocked-message"
+                   class="checkout-error">
+                </p>
+
+                <a href="cart.html"
+                   class="primary-button">
+                    返回購物車
+                </a>
+
+            </div>
+
+            <!-- 結帳表單 -->
+
+            <form id="checkout-form"
+                  class="checkout-layout"
+                  hidden>
+
+                <div>
+
+                    <!-- 訂購人資料 -->
+
+                    <section class="checkout-section">
+
+                        <h2>01 / 訂購人資訊</h2>
+
+                        <div class="form-group">
+
+                            <label for="customer-name">
+                                姓名
+                                <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="customer-name"
+                                maxlength="50"
+                                autocomplete="name"
+                                placeholder="請輸入姓名"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="phone">
+                                手機號碼
+                                <span class="required">*</span>
+                            </label>
+
+                            <input
+                                type="tel"
+                                id="phone"
+                                inputmode="numeric"
+                                autocomplete="tel"
+                                pattern="09[0-9]{8}"
+                                maxlength="10"
+                                placeholder="09xxxxxxxx"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="form-group">
+
+                            <label for="email">
+                                Email（選填）
+                            </label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                maxlength="254"
+                                autocomplete="email"
+                                placeholder="example@email.com"
+                            >
+
+                        </div>
+
+                    </section>
+
+                    <!-- 配送方式 -->
+
+                    <section class="checkout-section">
+
+                        <h2>02 / 配送方式</h2>
+
+                        <label class="delivery-option">
+
+                            <input
+                                type="radio"
+                                name="delivery-method"
+                                value="超商取貨"
+                                checked
+                            >
+
+                            <span>超商取貨</span>
+
+                        </label>
+
+                        <label class="delivery-option">
+
+                            <input
+                                type="radio"
+                                name="delivery-method"
+                                value="宅配"
+                            >
+
+                            <span>宅配到府</span>
+
+                        </label>
+
+                        <!-- 超商取貨欄位 -->
+
+                        <div id="store-fields"
+                             class="delivery-fields">
+
+                            <div class="form-group">
+
+                                <label for="store-brand">
+                                    超商品牌
+                                    <span class="required">*</span>
+                                </label>
+
+                                <select id="store-brand"
+                                        required>
+
+                                    <option value="">
+                                        請選擇超商
+                                    </option>
+
+                                    <option value="7-ELEVEN">
+                                        7-ELEVEN
+                                    </option>
+
+                                    <option value="全家">
+                                        全家
+                                    </option>
+
+                                    <option value="萊爾富">
+                                        萊爾富
+                                    </option>
+
+                                    <option value="OK超商">
+                                        OK 超商
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="store-name">
+                                    取貨門市
+                                    <span class="required">*</span>
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="store-name"
+                                    maxlength="100"
+                                    placeholder="請輸入完整門市名稱"
+                                    required
+                                >
+
+                            </div>
+
+                            <p class="checkout-notice">
+                                本專題採手動填寫門市，
+                                尚未串接超商物流系統。
+                            </p>
+
+                        </div>
+
+                        <!-- 宅配欄位 -->
+
+                        <div id="address-fields"
+                             class="delivery-fields"
+                             hidden>
+
+                            <div class="form-group">
+
+                                <label for="address">
+                                    宅配地址
+                                    <span class="required">*</span>
+                                </label>
+
+                                <textarea
+                                    id="address"
+                                    rows="3"
+                                    maxlength="200"
+                                    autocomplete="street-address"
+                                    placeholder="縣市、行政區、街道、門牌及樓層"
+                                ></textarea>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                    <!-- 付款方式 -->
+
+                    <section class="checkout-section">
+
+                        <h2>03 / 付款方式</h2>
+
+                        <p>模擬付款</p>
+
+                        <p class="checkout-notice">
+                            本網站為學生專題展示，
+                            不會進行實際扣款或收取信用卡資料。
+                        </p>
+
+                    </section>
+
+                    <!-- 訂單備註 -->
+
+                    <section class="checkout-section">
+
+                        <h2>04 / 訂單備註</h2>
+
+                        <div class="form-group">
+
+                            <label for="note">
+                                備註（選填）
+                            </label>
+
+                            <textarea
+                                id="note"
+                                rows="4"
+                                maxlength="500"
+                                placeholder="有其他需求可以填寫在這裡"
+                            ></textarea>
+
+                        </div>
+
+                    </section>
+
+                    <a href="cart.html"
+                       class="secondary-button">
+                        ← 返回購物車
+                    </a>
+
+                </div>
+
+                <!-- 訂單摘要 -->
+
+                <aside class="order-summary">
+
+                    <h2>訂單確認</h2>
+
+                    <div id="checkout-items"></div>
+
+                    <div class="summary-row">
+
+                        <span>商品數量</span>
+
+                        <span id="summary-count">
+                            0 件
+                        </span>
+
+                    </div>
+
+                    <div class="summary-row">
+
+                        <span>商品小計</span>
+
+                        <span id="summary-subtotal">
+                            NT$ 0
+                        </span>
+
+                    </div>
+
+                    <div class="summary-row">
+
+                        <span>運費</span>
+
+                        <span>暫不計入</span>
+
+                    </div>
+
+                    <div class="summary-row summary-total">
+
+                        <span>訂單總金額</span>
+
+                        <span id="summary-total">
+                            NT$ 0
+                        </span>
+
+                    </div>
+
+                    <label class="confirm-option">
+
+                        <input
+                            type="checkbox"
+                            id="confirm-order"
+                            required
+                        >
+
+                        <span>
+                            我已確認商品及收件資料正確，
+                            並了解這是專題模擬訂購。
+                        </span>
+
+                    </label>
+
+                    <p id="checkout-error"
+                       class="checkout-error"
+                       role="alert">
+                    </p>
+
+                    <button
+                        type="submit"
+                        id="submit-order"
+                        class="primary-button"
+                        disabled
+                    >
+                        確認送出訂單 ↗
+                    </button>
+
+                    <p class="checkout-notice">
+                        訂單成立後，系統將自動更新商品庫存。
+                        請勿重複送出訂單。
+                    </p>
+
+                </aside>
+
+            </form>
+
+            <!-- 訂購成功畫面 -->
+
+            <div id="order-success"
+                 class="order-success"
+                 hidden>
+
+                <div class="success-icon">✓</div>
+
+                <p class="eyebrow">
+                    THANK YOU FOR YOUR ORDER
+                </p>
+
+                <h2>訂單成立！</h2>
+
+                <p>
+                    感謝你將 Azure Journal
+                    收藏進你的日常。
+                </p>
+
+                <div class="success-details">
+
+                    <p>
+                        訂單編號：
+                        <strong id="success-order-id"></strong>
+                    </p>
+
+                    <p>
+                        訂購人：
+                        <strong id="success-name"></strong>
+                    </p>
+
+                    <p>
+                        配送方式：
+                        <strong id="success-delivery"></strong>
+                    </p>
+
+                    <p>
+                        訂單狀態：
+                        <strong>待處理</strong>
+                    </p>
+
+                    <p>
+                        付款方式：
+                        <strong>模擬付款</strong>
+                    </p>
+
+                </div>
+
+                <div class="success-buttons">
+
+                    <a href="index.html"
+                       class="secondary-button">
+                        返回首頁
+                    </a>
+
+                    <a href="shop.html"
+                       class="primary-button">
+                        繼續探索商品
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+
+        <h2>Azure Journal.</h2>
+
+        <p>Ocean-inspired accessories.</p>
+
+        <div class="footer-links">
+            <a href="index.html">首頁</a>
+            <a href="shop.html">所有商品</a>
+            <a href="cart.html">購物車</a>
+            <a href="login.html">管理員登入</a>
+        </div>
+
+        <p>© 2026 Azure Journal.</p>
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+    <script src="app.js"></script>
+
+    <script>
+
+        let checkoutItems = [];
+        let isSubmitting = false;
+        let orderCompleted = false;
+        let checkoutReady = false;
+        let submissionUncertain = false;
+
+
+        // 顯示錯誤訊息
+
+        function showCheckoutError(message) {
+
+            document.getElementById(
+                "checkout-error"
+            ).textContent = message;
+
+        }
+
+
+        // 阻止無效購物車進行結帳
+
+        function blockCheckout(message) {
+
+            checkoutReady = false;
+
+            document.getElementById(
+                "checkout-loading"
+            ).hidden = true;
+
+            document.getElementById(
+                "checkout-form"
+            ).hidden = true;
+
+            document.getElementById(
+                "checkout-blocked"
+            ).hidden = false;
+
+            document.getElementById(
+                "blocked-message"
+            ).textContent = message;
+
+        }
+
+
+        // 切換配送方式
+
+        function updateDeliveryFields() {
+
+            const method = document.querySelector(
+                'input[name="delivery-method"]:checked'
+            ).value;
+
+            const isStore =
+                method === "超商取貨";
+
+            document.getElementById(
+                "store-fields"
+            ).hidden = !isStore;
+
+            document.getElementById(
+                "address-fields"
+            ).hidden = isStore;
+
+            document.getElementById(
+                "store-brand"
+            ).required = isStore;
+
+            document.getElementById(
+                "store-name"
+            ).required = isStore;
+
+            document.getElementById(
+                "address"
+            ).required = !isStore;
+
+            document.getElementById(
+                "store-brand"
+            ).disabled = !isStore;
+
+            document.getElementById(
+                "store-name"
+            ).disabled = !isStore;
+
+            document.getElementById(
+                "address"
+            ).disabled = isStore;
+
+        }
+
+
+        // 取得最新購物車資料
+
+        async function fetchLatestCart() {
+
+            const cart = getCart();
+
+            if (cart.length === 0) {
+
+                throw new Error(
+                    "購物車目前沒有商品。"
+                );
+
+            }
+
+            const merged = new Map();
+
+            for (const item of cart) {
+
+                if (!item || typeof item !== "object") {
+
+                    throw new Error("購物車格式錯誤。");
+
+                }
+
+                const id = String(item.variant_id);
+                const quantity = Number(item.quantity);
+
+                if (
+                    !/^[1-9]\d*$/.test(id) ||
+                    !Number.isSafeInteger(quantity) ||
+                    quantity <= 0 ||
+                    quantity > 2147483647
+                ) {
+
+                    throw new Error(
+                        "購物車資料有誤，請返回購物車確認。"
+                    );
+
+                }
+
+                const previous =
+                    merged.get(id) || 0;
+
+                const total = previous + quantity;
+
+                if (total > 2147483647) {
+
+                    throw new Error("商品數量超過限制。");
+
+                }
+
+                merged.set(id, total);
+
+            }
+
+
+            // 查詢最新商品規格
+
+            const variantIds = [...merged.keys()];
+
+            const {
+                data: variants,
+                error: variantError
+            } = await db
+                .from("product_variants")
+                .select(
+                    "id, product_id, color, size, stock"
+                )
+                .in("id", variantIds);
+
+            if (variantError) throw variantError;
+
+            if (
+                !variants ||
+                variants.length !== variantIds.length
+            ) {
+
+                throw new Error(
+                    "部分商品已下架或規格不存在。"
+                );
+
+            }
+
+
+            // 查詢最新商品資訊
+
+            const productIds = [
+                ...new Set(
+                    variants.map(v => v.product_id)
+                )
+            ];
+
+            const {
+                data: products,
+                error: productError
+            } = await db
+                .from("products")
+                .select(
+                    "id, name, price, image_url"
+                )
+                .in("id", productIds)
+                .eq("is_active", true);
+
+            if (productError) throw productError;
+
+
+            // 組合訂單商品
+
+            const items = [];
+
+            for (const variant of variants) {
+
+                const product = products.find(
+                    p =>
+                        String(p.id) ===
+                        String(variant.product_id)
+                );
+
+                if (!product) {
+
+                    throw new Error(
+                        "部分商品已下架，請返回購物車。"
+                    );
+
+                }
+
+                const quantity = merged.get(
+                    String(variant.id)
+                );
+
+                if (
+                    quantity > Number(variant.stock)
+                ) {
+
+                    throw new Error(
+                        `${product.name}（${variant.color}）庫存不足，目前剩餘 ${variant.stock} 件。`
+                    );
+
+                }
+
+                const price = Number(product.price);
+
+                if (
+                    !Number.isFinite(price) ||
+                    price < 0
+                ) {
+
+                    throw new Error(
+                        "商品價格有誤，暫時無法結帳。"
+                    );
+
+                }
+
+                items.push({
+
+                    product_id: product.id,
+                    variant_id: variant.id,
+
+                    name: product.name,
+                    price: price,
+                    image_url: product.image_url,
+
+                    color: variant.color,
+                    size: variant.size,
+
+                    quantity: quantity
+
+                });
+
+            }
+
+            return items;
+
+        }
+
+
+        // 顯示訂單商品
+
+        function renderCheckout() {
+
+            const container = document.getElementById(
+                "checkout-items"
+            );
+
+            container.innerHTML = "";
+
+            let total = 0;
+            let count = 0;
+
+            checkoutItems.forEach(item => {
+
+                const subtotal =
+                    item.price * item.quantity;
+
+                total += subtotal;
+                count += item.quantity;
+
+                const imageURL =
+                    safeImageURL(item.image_url);
+
+                const image = imageURL
+                    ? `<img
+                        src="${escapeHTML(imageURL)}"
+                        alt="${escapeHTML(item.name)}"
+                    >`
+                    : "暫無圖片";
+
+                const row = document.createElement("div");
+
+                row.className = "checkout-item";
+
+                row.innerHTML = `
+
+                    <div class="checkout-image">
+                        ${image}
+                    </div>
+
+                    <div>
+
+                        <p class="checkout-item-name">
+                            ${escapeHTML(item.name)}
+                        </p>
+
+                        <p class="checkout-variant">
+                            ${escapeHTML(item.color)}
+                            /
+                            ${escapeHTML(item.size)}
+                        </p>
+
+                        <p class="checkout-variant">
+                            數量：${item.quantity}
+                        </p>
+
+                    </div>
+
+                    <strong>
+                        ${formatPrice(subtotal)}
+                    </strong>
+
+                `;
+
+                const img = row.querySelector("img");
+
+                if (img) {
+
+                    img.onerror = () => {
+
+                        row.querySelector(
+                            ".checkout-image"
+                        ).textContent = "圖片無法顯示";
+
+                    };
+
+                }
+
+                container.appendChild(row);
+
+            });
+
+            document.getElementById(
+                "summary-count"
+            ).textContent = `${count} 件`;
+
+            document.getElementById(
+                "summary-subtotal"
+            ).textContent = formatPrice(total);
+
+            document.getElementById(
+                "summary-total"
+            ).textContent = formatPrice(total);
+
+        }
+
+
+        // 建立購物車比對資料
+
+        function cartSignature(items) {
+
+            return JSON.stringify(
+
+                items.map(item => ({
+
+                    id: String(item.variant_id),
+                    quantity: Number(item.quantity),
+                    price: Number(item.price)
+
+                })).sort(
+                    (a, b) => a.id.localeCompare(b.id)
+                )
+
+            );
+
+        }
+
+
+        // 初始化結帳頁面
+
+        async function initializeCheckout() {
+
+            try {
+
+                checkoutItems =
+                    await fetchLatestCart();
+
+                saveCart(checkoutItems);
+
+                renderCheckout();
+                updateDeliveryFields();
+
+                checkoutReady = true;
+
+                document.getElementById(
+                    "checkout-loading"
+                ).hidden = true;
+
+                document.getElementById(
+                    "checkout-form"
+                ).hidden = false;
+
+                document.getElementById(
+                    "submit-order"
+                ).disabled = false;
+
+            } catch (error) {
+
+                console.error(
+                    "結帳資料讀取失敗：",
+                    error
+                );
+
+                blockCheckout(
+                    error instanceof Error
+                        ? error.message
+                        : "目前無法確認商品資料，請返回購物車。"
+                );
+
+            }
+
+        }
+
+
+        // 取得表單資料
+
+        function getCustomerData() {
+
+            const delivery = document.querySelector(
+                'input[name="delivery-method"]:checked'
+            ).value;
+
+            return {
+
+                name: document.getElementById(
+                    "customer-name"
+                ).value.trim(),
+
+                phone: document.getElementById(
+                    "phone"
+                ).value.trim(),
+
+                email: document.getElementById(
+                    "email"
+                ).value.trim() || null,
+
+                delivery: delivery,
+
+                address: delivery === "宅配"
+                    ? document.getElementById(
+                        "address"
+                    ).value.trim()
+                    : null,
+
+                storeBrand: delivery === "超商取貨"
+                    ? document.getElementById(
+                        "store-brand"
+                    ).value
+                    : null,
+
+                storeName: delivery === "超商取貨"
+                    ? document.getElementById(
+                        "store-name"
+                    ).value.trim()
+                    : null,
+
+                note: document.getElementById(
+                    "note"
+                ).value.trim() || null
+
+            };
+
+        }
+
+
+        // 驗證顧客資料
+
+        function validateCustomer(customer) {
+
+            if (!customer.name) {
+
+                throw new Error("請填寫姓名。");
+
+            }
+
+            if (!/^09[0-9]{8}$/.test(customer.phone)) {
+
+                throw new Error(
+                    "請輸入正確的台灣手機號碼。"
+                );
+
+            }
+
+            if (
+                customer.delivery === "超商取貨" &&
+                (!customer.storeBrand || !customer.storeName)
+            ) {
+
+                throw new Error(
+                    "請選擇超商並填寫取貨門市。"
+                );
+
+            }
+
+            if (
+                customer.delivery === "宅配" &&
+                !customer.address
+            ) {
+
+                throw new Error(
+                    "請填寫宅配地址。"
+                );
+
+            }
+
+        }
+
+
+        // 鎖定或解除表單
+
+        function setSubmitting(state) {
+
+            isSubmitting = state;
+
+            const form = document.getElementById(
+                "checkout-form"
+            );
+
+            form.querySelectorAll(
+                "input, select, textarea, button"
+            ).forEach(element => {
+
+                element.disabled = state;
+
+            });
+
+            if (!state) {
+
+                updateDeliveryFields();
+
+            }
+
+            const button = document.getElementById(
+                "submit-order"
+            );
+
+            button.disabled =
+                state ||
+                orderCompleted ||
+                submissionUncertain ||
+                !checkoutReady;
+
+            button.textContent = state
+                ? "正在建立訂單，請稍候..."
+                : "確認送出訂單 ↗";
+
+        }
+
+
+        // 正式送出訂單
+
+        async function submitOrder(event) {
+
+            event.preventDefault();
+
+            if (
+                isSubmitting ||
+                orderCompleted ||
+                submissionUncertain ||
+                !checkoutReady
+            ) return;
+
+            showCheckoutError("");
+
+            const form = document.getElementById(
+                "checkout-form"
+            );
+
+            if (!form.reportValidity()) return;
+
+            const customer = getCustomerData();
+
+            let rpcStarted = false;
+
+            setSubmitting(true);
+
+            try {
+
+                validateCustomer(customer);
+
+
+                // 送出前再次驗證價格及庫存
+
+                const latestItems =
+                    await fetchLatestCart();
+
+                if (
+                    cartSignature(checkoutItems) !==
+                    cartSignature(latestItems)
+                ) {
+
+                    checkoutItems = latestItems;
+
+                    saveCart(checkoutItems);
+                    renderCheckout();
+
+                    document.getElementById(
+                        "confirm-order"
+                    ).checked = false;
+
+                    showCheckoutError(
+                        "購物車內容或商品價格已變動，請重新確認訂單金額。"
+                    );
+
+                    return;
+
+                }
+
+
+                // 準備訂單明細
+                // 不傳送商品價格，由資料庫計算
+
+                const orderItems =
+                    latestItems.map(item => ({
+
+                        variant_id: item.variant_id,
+
+                        quantity: item.quantity
+
+                    }));
+
+
+                // 呼叫 Supabase RPC
+
+                rpcStarted = true;
+
+                const {
+                    data: orderId,
+                    error
+                } = await db.rpc("create_order", {
+
+                    p_customer_name: customer.name,
+
+                    p_phone: customer.phone,
+
+                    p_delivery_method: customer.delivery,
+
+                    p_address: customer.address,
+
+                    p_store_brand: customer.storeBrand,
+
+                    p_store_name: customer.storeName,
+
+                    p_email: customer.email,
+
+                    p_note: customer.note,
+
+                    p_items: orderItems
+
+                });
+
+                if (error) {
+
+                    const knownFailure = [
+                        "P0001",
+                        "23502",
+                        "23503",
+                        "23505",
+                        "23514",
+                        "22003",
+                        "22P02",
+                        "42501"
+                    ].includes(error.code);
+
+                    if (knownFailure) {
+
+                        rpcStarted = false;
+
+                    }
+
+                    throw error;
+
+                }
+
+                if (
+                    orderId === null ||
+                    orderId === undefined
+                ) {
+
+                    throw new Error(
+                        "未收到訂單編號。"
+                    );
+
+                }
+
+
+                // 訂單已成功成立
+
+                orderCompleted = true;
+
+                try {
+
+                    saveCart([]);
+
+                } catch (storageError) {
+
+                    console.error(
+                        "購物車清除失敗",
+                        storageError
+                    );
+
+                }
+
+                showOrderSuccess(
+                    orderId,
+                    customer
+                );
+
+            } catch (error) {
+
+                console.error(
+                    "訂單處理失敗：",
+                    error
+                );
+
+                if (rpcStarted && !orderCompleted) {
+
+                    submissionUncertain = true;
+
+                    showCheckoutError(
+                        "目前無法確認訂單是否已成立。請勿重複送出，請先由管理員確認訂單紀錄。"
+                    );
+
+                } else if (!orderCompleted) {
+
+                    const message =
+                        String(error.message || "");
+
+                    if (
+                        message.includes("庫存") ||
+                        message.includes("下架") ||
+                        message.includes("不存在")
+                    ) {
+
+                        checkoutReady = false;
+
+                        showCheckoutError(
+                            message +
+                            " 請返回購物車調整商品。"
+                        );
+
+                    } else {
+
+                        showCheckoutError(
+                            error instanceof Error
+                                ? error.message
+                                : "訂單建立失敗，請確認資料後再試。"
+                        );
+
+                    }
+
+                }
+
+            } finally {
+
+                if (!orderCompleted) {
+
+                    setSubmitting(false);
+
+                }
+
+            }
+
+        }
+
+
+        // 顯示訂單成功畫面
+
+        function showOrderSuccess(orderId, customer) {
+
+            document.getElementById(
+                "checkout-form"
+            ).hidden = true;
+
+            document.getElementById(
+                "order-success"
+            ).hidden = false;
+
+            document.getElementById(
+                "success-order-id"
+            ).textContent = "AJ-" + orderId;
+
+            document.getElementById(
+                "success-name"
+            ).textContent = customer.name;
+
+            document.getElementById(
+                "success-delivery"
+            ).textContent = customer.delivery;
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth"
+            });
+
+        }
+
+
+        // 網頁載入後執行
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            () => {
+
+                document.querySelectorAll(
+                    'input[name="delivery-method"]'
+                ).forEach(input => {
+
+                    input.addEventListener(
+                        "change",
+                        updateDeliveryFields
+                    );
+
+                });
+
+                document.getElementById(
+                    "checkout-form"
+                ).addEventListener(
+                    "submit",
+                    submitOrder
+                );
+
+                initializeCheckout();
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>
