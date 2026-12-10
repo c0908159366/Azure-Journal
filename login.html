@@ -1,0 +1,686 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>管理員登入 | Azure Journal</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--light-blue);
+        }
+
+        .login-page {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 20px;
+        }
+
+        .login-brand {
+            text-align: center;
+            margin-bottom: 35px;
+            color: var(--primary);
+        }
+
+        .login-brand h1 {
+            font-size: clamp(30px, 6vw, 48px);
+            letter-spacing: -2px;
+        }
+
+        .login-brand p {
+            font-size: 11px;
+            letter-spacing: 3px;
+            margin-top: 10px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: white;
+            padding: 40px;
+            border: 1px solid var(--border);
+            box-shadow: 0 15px 50px rgba(36, 88, 166, 0.08);
+        }
+
+        .login-heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-heading h2 {
+            color: var(--primary);
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .login-heading p {
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            width: 100%;
+            padding-right: 70px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .login-button {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .login-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .login-message {
+            font-size: 14px;
+            margin-top: 15px;
+            line-height: 1.6;
+            min-height: 22px;
+        }
+
+        .message-error {
+            color: #c0392b;
+        }
+
+        .message-success {
+            color: #21834b;
+        }
+
+        .message-info {
+            color: var(--muted);
+        }
+
+        .back-home {
+            text-align: center;
+            border-top: 1px solid var(--border);
+            margin-top: 25px;
+            padding-top: 25px;
+        }
+
+        .back-home a {
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        .login-footer {
+            text-align: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 20px;
+        }
+
+        @media (max-width: 480px) {
+
+            .login-card {
+                padding: 25px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="announcement">
+        AZURE JOURNAL — ADMINISTRATION
+    </div>
+
+    <main class="login-page">
+
+        <!-- 品牌名稱 -->
+
+        <div class="login-brand">
+
+            <h1>Azure Journal.</h1>
+
+            <p>PRIVATE MANAGEMENT SPACE</p>
+
+        </div>
+
+        <!-- 登入卡片 -->
+
+        <div class="login-card">
+
+            <div class="login-heading">
+
+                <h2>Welcome Back.</h2>
+
+                <p>管理員登入</p>
+
+            </div>
+
+            <form id="login-form">
+
+                <!-- Email -->
+
+                <div class="form-group">
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        autocomplete="username"
+                        placeholder="請輸入管理員 Email"
+                        maxlength="254"
+                        required
+                    >
+
+                </div>
+
+                <!-- 密碼 -->
+
+                <div class="form-group">
+
+                    <label for="password">
+                        密碼
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            type="password"
+                            id="password"
+                            autocomplete="current-password"
+                            placeholder="請輸入密碼"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="toggle-password"
+                            class="toggle-password"
+                            aria-pressed="false"
+                        >
+                            顯示
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- 登入按鈕 -->
+
+                <button
+                    type="submit"
+                    id="login-button"
+                    class="primary-button login-button"
+                    disabled
+                >
+                    正在確認登入狀態...
+                </button>
+
+                <!-- 登入訊息 -->
+
+                <p
+                    id="login-message"
+                    class="login-message"
+                    role="status"
+                ></p>
+
+            </form>
+
+            <!-- 返回首頁 -->
+
+            <div class="back-home">
+
+                <a href="index.html">
+                    ← 返回商店首頁
+                </a>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer class="login-footer">
+
+        © 2026 Azure Journal.
+        All rights reserved.
+
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+
+    <script>
+
+        let isLoggingIn = false;
+
+
+        // 顯示登入訊息
+
+        function showMessage(message, type = "info") {
+
+            const element =
+                document.getElementById("login-message");
+
+            element.textContent = message;
+
+            element.className =
+                "login-message message-" + type;
+
+        }
+
+
+        // 設定登入按鈕狀態
+
+        function setLoading(loading) {
+
+            isLoggingIn = loading;
+
+            document.getElementById(
+                "email"
+            ).disabled = loading;
+
+            document.getElementById(
+                "password"
+            ).disabled = loading;
+
+            document.getElementById(
+                "toggle-password"
+            ).disabled = loading;
+
+            const button =
+                document.getElementById("login-button");
+
+            button.disabled = loading;
+
+            button.textContent = loading
+                ? "正在驗證登入資料..."
+                : "登入管理後台 ↗";
+
+        }
+
+
+        // 顯示或隱藏密碼
+
+        function togglePassword() {
+
+            const password =
+                document.getElementById("password");
+
+            const button =
+                document.getElementById("toggle-password");
+
+            const isHidden =
+                password.type === "password";
+
+            password.type = isHidden
+                ? "text"
+                : "password";
+
+            button.textContent = isHidden
+                ? "隱藏"
+                : "顯示";
+
+            button.setAttribute(
+                "aria-pressed",
+                String(isHidden)
+            );
+
+        }
+
+
+        // 驗證管理員權限
+
+        async function verifyAdmin() {
+
+            const {
+                data,
+                error
+            } = await db.rpc("is_admin");
+
+            if (error) {
+
+                console.error(
+                    "管理員權限驗證失敗：",
+                    error
+                );
+
+                throw new Error(
+                    "無法確認管理員權限，請稍後再試。"
+                );
+
+            }
+
+            return data === true;
+
+        }
+
+
+        // 登出目前帳號
+
+        async function signOutCurrentUser() {
+
+            const { error } = await db.auth.signOut({
+                scope: "local"
+            });
+
+            if (error) {
+                throw error;
+            }
+
+        }
+
+
+        // 前往管理員後台
+
+        function goToAdmin() {
+
+            showMessage(
+                "登入成功，正在前往管理後台...",
+                "success"
+            );
+
+            window.location.replace("admin.html");
+
+        }
+
+
+        // 確認是否已經登入
+
+        async function checkExistingSession() {
+
+            setLoading(true);
+
+            try {
+
+                const {
+                    data,
+                    error
+                } = await db.auth.getSession();
+
+                if (error) throw error;
+
+                if (!data.session) {
+
+                    return false;
+
+                }
+
+
+                // 向 Supabase 確認使用者身分
+
+                const {
+                    data: userData,
+                    error: userError
+                } = await db.auth.getUser();
+
+                if (userError || !userData.user) {
+
+                    await signOutCurrentUser();
+
+                    return false;
+
+                }
+
+
+                // 確認是否為管理員
+
+                const admin = await verifyAdmin();
+
+                if (admin) {
+
+                    goToAdmin();
+
+                    return true;
+
+                }
+
+
+                // 非管理員禁止進入
+
+                await signOutCurrentUser();
+
+                showMessage(
+                    "此帳號不具有管理員權限。",
+                    "error"
+                );
+
+                return false;
+
+            } catch (error) {
+
+                console.error(
+                    "登入狀態確認失敗：",
+                    error
+                );
+
+                showMessage(
+                    "無法確認登入狀態，請重新登入。",
+                    "error"
+                );
+
+                return false;
+
+            }
+
+        }
+
+
+        // 正式登入
+
+        async function handleLogin(event) {
+
+            event.preventDefault();
+
+            if (isLoggingIn) return;
+
+            const form =
+                document.getElementById("login-form");
+
+            if (!form.reportValidity()) return;
+
+            const email = document.getElementById(
+                "email"
+            ).value.trim();
+
+            const password = document.getElementById(
+                "password"
+            ).value;
+
+            let redirecting = false;
+            let signedIn = false;
+
+            setLoading(true);
+            showMessage("");
+
+            try {
+
+                // Supabase Authentication 登入
+
+                const {
+                    data,
+                    error
+                } = await db.auth.signInWithPassword({
+
+                    email: email,
+
+                    password: password
+
+                });
+
+                if (error) {
+
+                    if (
+                        error.status === 429 ||
+                        error.code === "over_request_rate_limit"
+                    ) {
+
+                        showMessage(
+                            "登入嘗試過於頻繁，請稍後再試。",
+                            "error"
+                        );
+
+                    } else {
+
+                        showMessage(
+                            "登入失敗，請確認 Email 與密碼。",
+                            "error"
+                        );
+
+                    }
+
+                    return;
+
+                }
+
+                signedIn = Boolean(data.session);
+
+                if (!data.user || !data.session) {
+
+                    throw new Error(
+                        "未取得有效的登入狀態。"
+                    );
+
+                }
+
+
+                // 驗證管理員身分
+
+                const admin = await verifyAdmin();
+
+                if (!admin) {
+
+                    await signOutCurrentUser();
+
+                    signedIn = false;
+
+                    showMessage(
+                        "此帳號不具有管理員權限。",
+                        "error"
+                    );
+
+                    return;
+
+                }
+
+
+                // 登入成功
+
+                document.getElementById(
+                    "password"
+                ).value = "";
+
+                redirecting = true;
+
+                goToAdmin();
+
+            } catch (error) {
+
+                console.error("登入失敗：", error);
+
+                if (signedIn) {
+
+                    try {
+
+                        await signOutCurrentUser();
+
+                    } catch (logoutError) {
+
+                        console.error(
+                            "登出失敗：",
+                            logoutError
+                        );
+
+                    }
+
+                }
+
+                showMessage(
+                    "無法完成登入驗證，請稍後再試。",
+                    "error"
+                );
+
+            } finally {
+
+                if (!redirecting) {
+
+                    setLoading(false);
+
+                }
+
+            }
+
+        }
+
+
+        // 初始化登入頁面
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            async () => {
+
+                document.getElementById(
+                    "toggle-password"
+                ).addEventListener(
+                    "click",
+                    togglePassword
+                );
+
+                document.getElementById(
+                    "login-form"
+                ).addEventListener(
+                    "submit",
+                    handleLogin
+                );
+
+                const alreadyLoggedIn =
+                    await checkExistingSession();
+
+                if (!alreadyLoggedIn) {
+
+                    setLoading(false);
+
+                }
+
+            }
+        );
+
+    </script>
+
+</body>
+</html>
