@@ -1379,25 +1379,18 @@
                 "click",
                 loadDashboard
             );
-
-
             document.getElementById(
                 "logout-button"
             ).addEventListener(
                 "click",
                 logoutAdmin
             );
-
-
             document.getElementById(
                 "home-button"
             ).addEventListener("click", () => {
 
                 location.href = "index.html";
-
             });
-
-
             // 偵測其他分頁登出
 
             db.auth.onAuthStateChange((event, session) => {
@@ -1407,11 +1400,8 @@
                     hideAdmin();
 
                     location.replace("login.html");
-
                 }
-
             });
-
 
             // 返回後台時重新確認權限
 
@@ -1430,26 +1420,18 @@
                         ).hidden = false;
 
                         loadDashboard();
-
                     }
-
                 }
-
             });
-
-
             await loadDashboard();
-
         }
-
-
         document.addEventListener(
             "DOMContentLoaded",
             initializeAdmin
         );
-
     </script>
 <script src="admin-products.js"></script>
+<script src="admin-images.js"></script>
 </body>
 
 </html>
