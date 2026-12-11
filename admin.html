@@ -1,0 +1,1455 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>管理員後台 | Azure Journal</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            background: #f2f7fc;
+            color: #243b53;
+        }
+
+        /* 權限驗證畫面 */
+
+        .auth-screen {
+            min-height: 100vh;
+            display: grid;
+            place-content: center;
+            text-align: center;
+            padding: 30px;
+            color: #2458a6;
+        }
+
+        .auth-screen p {
+            margin: 15px 0;
+        }
+
+        /* 後台主要架構 */
+
+        .admin-layout {
+            display: grid;
+            grid-template-columns: 240px minmax(0, 1fr);
+            min-height: 100vh;
+        }
+
+        /* 左側選單 */
+
+        .sidebar {
+            background: #173d70;
+            color: white;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .admin-brand h1 {
+            font-size: 25px;
+            letter-spacing: -1px;
+        }
+
+        .admin-brand p {
+            color: #b4d2ed;
+            font-size: 10px;
+            letter-spacing: 3px;
+            margin-top: 8px;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-label {
+            font-size: 11px;
+            color: #b4d2ed;
+            letter-spacing: 2px;
+            margin: 12px 10px;
+        }
+
+        .menu-button {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: white;
+            padding: 14px;
+            text-align: left;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background .2s;
+        }
+
+        .menu-button:hover,
+        .menu-button.active {
+            background: #315b8d;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+        }
+
+        /* 右側管理區域 */
+
+        .admin-main {
+            min-width: 0;
+            padding: 35px;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        .admin-header h2 {
+            font-size: clamp(28px, 5vw, 42px);
+            color: #173d70;
+        }
+
+        .admin-header p {
+            font-size: 14px;
+            color: #718096;
+            margin-top: 8px;
+        }
+
+        .admin-user {
+            background: white;
+            border: 1px solid #dce7ef;
+            padding: 12px 18px;
+            border-radius: 5px;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+            max-width: 100%;
+        }
+
+        /* 統計卡片 */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #dce7ef;
+            padding: 25px;
+            border-radius: 6px;
+        }
+
+        .stat-card p {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            color: #173d70;
+            font-size: clamp(20px, 3vw, 30px);
+            overflow-wrap: anywhere;
+        }
+
+        /* 管理區塊 */
+
+        .panel {
+            background: white;
+            border: 1px solid #dce7ef;
+            border-radius: 6px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header h3 {
+            font-size: 19px;
+            color: #173d70;
+        }
+
+        .refresh-button {
+            background: #eaf5fc;
+            color: #2458a6;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .refresh-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        /* 表格 */
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .admin-table th {
+            color: #718096;
+            font-weight: 500;
+            background: #f5f9fc;
+            padding: 14px;
+        }
+
+        .admin-table td {
+            padding: 16px 14px;
+            border-bottom: 1px solid #eaf0f5;
+        }
+
+        .order-status {
+            display: inline-block;
+            background: #eaf5fc;
+            color: #2458a6;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .stock-warning {
+            color: #b45309;
+            font-weight: bold;
+        }
+
+        .stock-empty {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            padding: 30px;
+            text-align: center;
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .page-message {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.8;
+        }
+
+        .page-message.error {
+            color: #c0392b;
+        }
+
+        .placeholder {
+            padding: 60px 20px;
+            text-align: center;
+            color: #718096;
+            line-height: 2;
+        }
+
+        .placeholder h3 {
+            color: #2458a6;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        /* 手機及平板版 */
+
+        @media (max-width: 1100px) {
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+        }
+
+        @media (max-width: 700px) {
+
+            .admin-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: static;
+                height: auto;
+                padding: 20px;
+                gap: 15px;
+            }
+
+            .menu {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .menu-label {
+                grid-column: 1 / -1;
+            }
+
+            .admin-main {
+                padding: 20px;
+            }
+
+            .stat-card {
+                padding: 18px;
+            }
+
+            .panel {
+                padding: 15px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- 驗證管理員權限 -->
+
+    <div id="auth-screen" class="auth-screen">
+
+        <h1>Azure Journal.</h1>
+
+        <p id="auth-message">
+            正在確認管理員權限...
+        </p>
+
+        <a href="login.html"
+           id="auth-login-link"
+           hidden>
+            返回登入頁面
+        </a>
+
+    </div>
+
+
+    <!-- 管理員後台 -->
+
+    <div id="admin-layout"
+         class="admin-layout"
+         hidden>
+
+        <!-- 左側選單 -->
+
+        <aside class="sidebar">
+
+            <div class="admin-brand">
+
+                <h1>Azure Journal.</h1>
+
+                <p>ADMIN SYSTEM</p>
+
+            </div>
+
+            <nav class="menu">
+
+                <p class="menu-label">
+                    MANAGEMENT
+                </p>
+
+                <button class="menu-button active"
+                        data-page="dashboard">
+                    ▦　營運總覽
+                </button>
+
+                <button class="menu-button"
+                        data-page="products">
+                    ◇　商品管理
+                </button>
+
+                <button class="menu-button"
+                        data-page="categories">
+                    ▤　分類管理
+                </button>
+
+                <button class="menu-button"
+                        data-page="inventory">
+                    ▣　庫存管理
+                </button>
+
+                <button class="menu-button"
+                        data-page="orders">
+                    ▧　訂單管理
+                </button>
+
+                <button class="menu-button"
+                        data-page="images">
+                    ▨　圖片管理
+                </button>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <button class="menu-button"
+                        id="home-button">
+                    ↗　返回商店
+                </button>
+
+                <button class="menu-button"
+                        id="logout-button">
+                    ←　登出
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- 右側主要內容 -->
+
+        <main class="admin-main">
+
+            <header class="admin-header">
+
+                <div>
+
+                    <h2 id="page-title">
+                        Dashboard.
+                    </h2>
+
+                    <p id="page-description">
+                        歡迎回來，管理員。
+                    </p>
+
+                </div>
+
+                <div class="admin-user">
+
+                    <span>ADMIN ｜ </span>
+
+                    <span id="admin-email"></span>
+
+                </div>
+
+            </header>
+
+            <p id="page-message"
+               class="page-message"
+               role="status">
+            </p>
+
+
+            <!-- 營運總覽 -->
+
+            <section id="page-dashboard"
+                     class="admin-page">
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+
+                        <p>累計訂單</p>
+
+                        <h3 id="stat-orders">—</h3>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <p>訂單總金額（不含已取消）</p>
+
+                        <h3 id="stat-revenue">—</h3>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <p>上架商品</p>
+
+                        <h3 id="stat-products">—</h3>
+
+                    </div>
+
+                    <div class="stat-card">
+
+                        <p>全部商品庫存</p>
+
+                        <h3 id="stat-stock">—</h3>
+
+                    </div>
+
+                </div>
+
+
+                <!-- 近期訂單 -->
+
+                <div class="panel">
+
+                    <div class="panel-header">
+
+                        <h3>近期訂單</h3>
+
+                        <button id="refresh-button"
+                                class="refresh-button">
+                            ↻ 重新整理
+                        </button>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table class="admin-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>訂單編號</th>
+                                    <th>顧客姓名</th>
+                                    <th>配送方式</th>
+                                    <th>訂單金額</th>
+                                    <th>訂單狀態</th>
+                                    <th>建立時間</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="recent-orders">
+
+                                <tr>
+
+                                    <td colspan="6"
+                                        class="empty-state">
+                                        正在讀取訂單...
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+
+                <!-- 低庫存提醒 -->
+
+                <div class="panel">
+
+                    <div class="panel-header">
+
+                        <h3>低庫存提醒（5 件以下）</h3>
+
+                    </div>
+
+                    <div class="table-wrapper">
+
+                        <table class="admin-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>商品名稱</th>
+                                    <th>顏色</th>
+                                    <th>尺寸</th>
+                                    <th>剩餘庫存</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody id="low-stock-list">
+
+                                <tr>
+
+                                    <td colspan="4"
+                                        class="empty-state">
+                                        正在讀取庫存...
+                                    </td>
+
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- 商品管理 -->
+
+            <section id="page-products"
+                     class="admin-page"
+                     hidden>
+
+                <div class="panel placeholder">
+
+                    <h3>Product Management.</h3>
+
+                    <p>商品管理功能即將建立。</p>
+
+                    <p>新增商品、修改價格、商品上下架。</p>
+
+                </div>
+
+            </section>
+
+
+            <!-- 分類管理 -->
+
+            <section id="page-categories"
+                     class="admin-page"
+                     hidden>
+
+                <div class="panel placeholder">
+
+                    <h3>Category Management.</h3>
+
+                    <p>商品分類管理功能即將建立。</p>
+
+                </div>
+
+            </section>
+
+
+            <!-- 庫存管理 -->
+
+            <section id="page-inventory"
+                     class="admin-page"
+                     hidden>
+
+                <div class="panel placeholder">
+
+                    <h3>Inventory Management.</h3>
+
+                    <p>商品顏色、尺寸及庫存管理功能即將建立。</p>
+
+                </div>
+
+            </section>
+
+
+            <!-- 訂單管理 -->
+
+            <section id="page-orders"
+                     class="admin-page"
+                     hidden>
+
+                <div class="panel placeholder">
+
+                    <h3>Order Management.</h3>
+
+                    <p>完整訂單及配送資料管理功能即將建立。</p>
+
+                </div>
+
+            </section>
+
+
+            <!-- 圖片管理 -->
+
+            <section id="page-images"
+                     class="admin-page"
+                     hidden>
+
+                <div class="panel placeholder">
+
+                    <h3>Image Management.</h3>
+
+                    <p>商品圖片上傳及管理功能即將建立。</p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- 載入 Supabase -->
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+
+    <script src="app.js"></script>
+
+
+    <script>
+
+        let currentAdmin = null;
+        let dashboardLoading = false;
+
+        const pageInfo = {
+
+            dashboard: [
+                "Dashboard.",
+                "歡迎回來，管理員。"
+            ],
+
+            products: [
+                "Products.",
+                "新增及管理商店商品。"
+            ],
+
+            categories: [
+                "Categories.",
+                "管理商品分類。"
+            ],
+
+            inventory: [
+                "Inventory.",
+                "管理商品規格及庫存。"
+            ],
+
+            orders: [
+                "Orders.",
+                "查看及處理顧客訂單。"
+            ],
+
+            images: [
+                "Images.",
+                "上傳及管理商品圖片。"
+            ]
+
+        };
+
+
+        // 顯示操作訊息
+
+        function showAdminMessage(message, isError = false) {
+
+            const element =
+                document.getElementById("page-message");
+
+            element.textContent = message;
+
+            element.className = isError
+                ? "page-message error"
+                : "page-message";
+
+        }
+
+
+        // 將時間轉換為台灣時間
+
+        function formatTaiwanDate(value) {
+
+            if (!value) return "—";
+
+            const date = new Date(value);
+
+            if (Number.isNaN(date.getTime())) {
+                return "—";
+            }
+
+            return date.toLocaleString("zh-TW", {
+
+                timeZone: "Asia/Taipei",
+
+                year: "numeric",
+
+                month: "2-digit",
+
+                day: "2-digit",
+
+                hour: "2-digit",
+
+                minute: "2-digit",
+
+                hour12: false
+
+            });
+
+        }
+
+
+        // 隱藏後台資料
+
+        function hideAdmin() {
+
+            currentAdmin = null;
+
+            document.getElementById(
+                "admin-layout"
+            ).hidden = true;
+
+            document.getElementById(
+                "auth-screen"
+            ).hidden = false;
+
+        }
+
+
+        // 驗證管理員身分及權限
+
+        async function requireAdmin() {
+
+            try {
+
+                const {
+                    data: userData,
+                    error: userError
+                } = await db.auth.getUser();
+
+                if (userError || !userData.user) {
+
+                    hideAdmin();
+
+                    location.replace("login.html");
+
+                    return false;
+
+                }
+
+                const {
+                    data: admin,
+                    error: adminError
+                } = await db.rpc("is_admin");
+
+                if (adminError) throw adminError;
+
+                if (admin !== true) {
+
+                    hideAdmin();
+
+                    await db.auth.signOut({
+                        scope: "local"
+                    });
+
+                    location.replace("login.html");
+
+                    return false;
+
+                }
+
+                currentAdmin = userData.user;
+
+                return true;
+
+            } catch (error) {
+
+                console.error("權限驗證失敗：", error);
+
+                hideAdmin();
+
+                document.getElementById(
+                    "auth-message"
+                ).textContent =
+                    "無法確認管理員權限，請重新整理或重新登入。";
+
+                document.getElementById(
+                    "auth-login-link"
+                ).hidden = false;
+
+                return false;
+
+            }
+
+        }
+
+
+        // 分批讀取資料，避免只取得前 1000 筆
+
+        async function readAllRows(table, columns) {
+
+            const pageSize = 500;
+
+            let rows = [];
+
+            let start = 0;
+
+            while (true) {
+
+                const { data, error } = await db
+                    .from(table)
+                    .select(columns)
+                    .order("id", {
+                        ascending: true
+                    })
+                    .range(
+                        start,
+                        start + pageSize - 1
+                    );
+
+                if (error) throw error;
+
+                rows = rows.concat(data || []);
+
+                if (!data || data.length < pageSize) {
+                    break;
+                }
+
+                start += pageSize;
+
+            }
+
+            return rows;
+
+        }
+
+
+        // 讀取營運總覽
+
+        async function loadDashboard() {
+
+            if (dashboardLoading) return;
+
+            dashboardLoading = true;
+
+            const refreshButton =
+                document.getElementById("refresh-button");
+
+            refreshButton.disabled = true;
+
+            showAdminMessage("正在讀取最新資料...");
+
+            try {
+
+                // 每次讀取前重新確認權限
+
+                if (!(await requireAdmin())) return;
+
+
+                // 同時讀取三張資料表
+
+                const [
+                    orders,
+                    products,
+                    variants
+                ] = await Promise.all([
+
+                    readAllRows(
+                        "orders",
+                        "id, total_amount, status"
+                    ),
+
+                    readAllRows(
+                        "products",
+                        "id, name, is_active"
+                    ),
+
+                    readAllRows(
+                        "product_variants",
+                        "id, product_id, color, size, stock"
+                    )
+
+                ]);
+
+
+                // 取得最近五筆訂單
+
+                const {
+                    data: recentOrders,
+                    error: recentError
+                } = await db
+                    .from("orders")
+                    .select(
+                        "id, customer_name, delivery_method, total_amount, status, created_at"
+                    )
+                    .order("created_at", {
+                        ascending: false
+                    })
+                    .order("id", {
+                        ascending: false
+                    })
+                    .limit(5);
+
+                if (recentError) throw recentError;
+
+
+                // 計算統計資料
+
+                const orderCount = orders.length;
+
+                const totalAmount = orders
+
+                    .filter(order =>
+                        order.status !== "已取消"
+                    )
+
+                    .reduce(
+                        (sum, order) =>
+                            sum + Number(order.total_amount || 0),
+                        0
+                    );
+
+                const activeProducts = products.filter(
+                    product => product.is_active === true
+                ).length;
+
+                const totalStock = variants.reduce(
+                    (sum, variant) =>
+                        sum + Number(variant.stock || 0),
+                    0
+                );
+
+
+                // 更新統計卡片
+
+                document.getElementById(
+                    "stat-orders"
+                ).textContent = orderCount + " 筆";
+
+                document.getElementById(
+                    "stat-revenue"
+                ).textContent = formatPrice(totalAmount);
+
+                document.getElementById(
+                    "stat-products"
+                ).textContent = activeProducts + " 件";
+
+                document.getElementById(
+                    "stat-stock"
+                ).textContent = totalStock + " 件";
+
+
+                // 顯示近期訂單
+
+                renderRecentOrders(recentOrders || []);
+
+
+                // 顯示低庫存商品
+
+                renderLowStock(products, variants);
+
+
+                showAdminMessage(
+
+                    "最後更新：" +
+                    formatTaiwanDate(new Date())
+
+                );
+
+            } catch (error) {
+
+                console.error("後台資料讀取失敗：", error);
+
+                showAdminMessage(
+                    "資料讀取失敗，請重新整理後再試。",
+                    true
+                );
+
+            } finally {
+
+                dashboardLoading = false;
+
+                refreshButton.disabled = false;
+
+            }
+
+        }
+
+
+        // 顯示近期訂單
+
+        function renderRecentOrders(orders) {
+
+            const container =
+                document.getElementById("recent-orders");
+
+            if (orders.length === 0) {
+
+                container.innerHTML = `
+                    <tr>
+                        <td colspan="6"
+                            class="empty-state">
+                            目前沒有訂單
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+            container.innerHTML = orders.map(order => `
+
+                <tr>
+
+                    <td>
+                        AJ-${escapeHTML(order.id)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(order.customer_name)}
+                    </td>
+
+                    <td>
+                        ${escapeHTML(order.delivery_method)}
+                    </td>
+
+                    <td>
+                        ${formatPrice(order.total_amount)}
+                    </td>
+
+                    <td>
+                        <span class="order-status">
+                            ${escapeHTML(order.status)}
+                        </span>
+                    </td>
+
+                    <td>
+                        ${escapeHTML(
+                            formatTaiwanDate(order.created_at)
+                        )}
+                    </td>
+
+                </tr>
+
+            `).join("");
+
+        }
+
+
+        // 顯示低庫存商品
+
+        function renderLowStock(products, variants) {
+
+            const container =
+                document.getElementById("low-stock-list");
+
+            const productMap = new Map(
+
+                products.map(product => [
+                    String(product.id),
+                    product
+                ])
+
+            );
+
+            const lowStock = variants
+
+                .filter(variant => {
+
+                    const product = productMap.get(
+                        String(variant.product_id)
+                    );
+
+                    return (
+                        product &&
+                        product.is_active === true &&
+                        Number(variant.stock) <= 5
+                    );
+
+                })
+
+                .sort(
+                    (a, b) =>
+                        Number(a.stock) - Number(b.stock)
+                );
+
+
+            if (lowStock.length === 0) {
+
+                container.innerHTML = `
+                    <tr>
+                        <td colspan="4"
+                            class="empty-state">
+                            目前沒有低庫存商品
+                        </td>
+                    </tr>
+                `;
+
+                return;
+
+            }
+
+
+            container.innerHTML = lowStock.map(variant => {
+
+                const product = productMap.get(
+                    String(variant.product_id)
+                );
+
+                const stock = Number(variant.stock);
+
+                return `
+
+                    <tr>
+
+                        <td>
+                            ${escapeHTML(product.name)}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(variant.color)}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(variant.size)}
+                        </td>
+
+                        <td class="${
+                            stock === 0
+                                ? "stock-empty"
+                                : "stock-warning"
+                        }">
+
+                            ${stock === 0
+                                ? "已售完"
+                                : stock + " 件"
+                            }
+
+                        </td>
+
+                    </tr>
+
+                `;
+
+            }).join("");
+
+        }
+
+
+        // 切換後台管理頁面
+
+        function switchPage(page) {
+
+            if (!currentAdmin) return;
+
+            if (!Object.hasOwn(pageInfo, page)) return;
+
+            document.querySelectorAll(
+                ".admin-page"
+            ).forEach(section => {
+
+                section.hidden = true;
+
+            });
+
+            document.getElementById(
+                "page-" + page
+            ).hidden = false;
+
+
+            document.querySelectorAll(
+                ".menu-button[data-page]"
+            ).forEach(button => {
+
+                button.classList.toggle(
+
+                    "active",
+
+                    button.dataset.page === page
+
+                );
+
+            });
+
+
+            document.getElementById(
+                "page-title"
+            ).textContent = pageInfo[page][0];
+
+            document.getElementById(
+                "page-description"
+            ).textContent = pageInfo[page][1];
+
+            showAdminMessage("");
+
+            if (page === "dashboard") {
+
+                loadDashboard();
+
+            }
+
+        }
+
+
+        // 登出管理員
+
+        async function logoutAdmin() {
+
+            const button =
+                document.getElementById("logout-button");
+
+            button.disabled = true;
+
+            button.textContent = "正在登出...";
+
+            try {
+
+                const { error } = await db.auth.signOut({
+
+                    scope: "local"
+
+                });
+
+                if (error) throw error;
+
+                hideAdmin();
+
+                location.replace("login.html");
+
+            } catch (error) {
+
+                console.error("登出失敗：", error);
+
+                showAdminMessage(
+                    "登出失敗，請稍後再試。",
+                    true
+                );
+
+                button.disabled = false;
+
+                button.textContent = "←　登出";
+
+            }
+
+        }
+
+
+        // 初始化後台
+
+        async function initializeAdmin() {
+
+            const authorized = await requireAdmin();
+
+            if (!authorized) return;
+
+
+            document.getElementById(
+                "admin-email"
+            ).textContent = currentAdmin.email || "管理員";
+
+
+            document.getElementById(
+                "auth-screen"
+            ).hidden = true;
+
+            document.getElementById(
+                "admin-layout"
+            ).hidden = false;
+
+
+            // 左側選單事件
+
+            document.querySelectorAll(
+                ".menu-button[data-page]"
+            ).forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    switchPage(button.dataset.page);
+
+                });
+
+            });
+
+
+            document.getElementById(
+                "refresh-button"
+            ).addEventListener(
+                "click",
+                loadDashboard
+            );
+
+
+            document.getElementById(
+                "logout-button"
+            ).addEventListener(
+                "click",
+                logoutAdmin
+            );
+
+
+            document.getElementById(
+                "home-button"
+            ).addEventListener("click", () => {
+
+                location.href = "index.html";
+
+            });
+
+
+            // 偵測其他分頁登出
+
+            db.auth.onAuthStateChange((event, session) => {
+
+                if (event === "SIGNED_OUT") {
+
+                    hideAdmin();
+
+                    location.replace("login.html");
+
+                }
+
+            });
+
+
+            // 返回後台時重新確認權限
+
+            window.addEventListener("pageshow", async event => {
+
+                if (event.persisted) {
+
+                    document.getElementById(
+                        "admin-layout"
+                    ).hidden = true;
+
+                    if (await requireAdmin()) {
+
+                        document.getElementById(
+                            "admin-layout"
+                        ).hidden = false;
+
+                        loadDashboard();
+
+                    }
+
+                }
+
+            });
+
+
+            await loadDashboard();
+
+        }
+
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeAdmin
+        );
+
+    </script>
+
+</body>
+
+</html>
