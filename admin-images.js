@@ -4,7 +4,7 @@
    admin-images.js
 ========================================= */
 
-(function () {
+(function () { 
 
     const BUCKET = "product-images";
 
