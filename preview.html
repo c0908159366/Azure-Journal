@@ -1,0 +1,1763 @@
+
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Azure Journal | 韓系冰藍氣質飾品</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Noto+Sans+TC:wght@300;400;500;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+
+        :root {
+            --ice-50: #F2F6FA;
+            --ice-100: #E2ECF4;
+            --ice-200: #C7D9E8;
+            --ice-300: #9BBFD9;
+            --ice-400: #6FA3C7;
+            --dusty: #5B86A6;
+            --deep: #102A45;
+            --text: #52606D;
+            --white: #FFFFFF;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--ice-50);
+            color: var(--text);
+            font-family: "Noto Sans TC", sans-serif;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: "Noto Serif TC", serif;
+            color: var(--deep);
+            margin: 0;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        button, a, input {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        button:focus-visible,
+        a:focus-visible,
+        input:focus-visible {
+            outline: 2px solid var(--dusty);
+            outline-offset: 4px;
+        }
+
+        .container {
+            width: min(1280px, calc(100% - 64px));
+            margin: 0 auto;
+        }
+
+        /* 頂部品牌公告 */
+
+        .announcement {
+            background: linear-gradient(
+                100deg,
+                var(--deep),
+                var(--dusty),
+                var(--deep)
+            );
+            color: white;
+            text-align: center;
+            padding: 8px 16px;
+            font-size: 11px;
+            letter-spacing: 1.5px;
+        }
+
+        /* 導覽列 */
+
+        .navigation {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255,255,255,.96);
+            backdrop-filter: blur(16px);
+        }
+
+        .header {
+            border-bottom: 1px solid var(--ice-200);
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 28px;
+            padding-top: 20px;
+            padding-bottom: 20px;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            font-family: "Playfair Display", serif;
+            color: var(--deep);
+            font-size: 27px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            line-height: 1.3;
+        }
+
+        .brand-subtitle {
+            color: var(--dusty);
+            font-size: 9px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .search {
+            position: relative;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search i {
+            position: absolute;
+            top: 50%;
+            left: 16px;
+            transform: translateY(-50%);
+            color: var(--dusty);
+            font-size: 12px;
+        }
+
+        .search input {
+            width: 100%;
+            padding: 11px 18px 11px 40px;
+            border: 1px solid var(--ice-200);
+            border-radius: 40px;
+            background: var(--ice-50);
+            font-size: 12px;
+            color: var(--deep);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-shrink: 0;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: 1px solid var(--ice-200);
+            border-radius: 40px;
+            background: white;
+            padding: 9px 15px;
+            color: var(--deep);
+            font-size: 12px;
+            transition: .25s ease;
+            white-space: nowrap;
+        }
+
+        .pill:hover {
+            background: var(--ice-100);
+            border-color: var(--ice-300);
+        }
+
+        .pill i {
+            color: var(--dusty);
+        }
+
+        .cart-count {
+            background: var(--deep);
+            color: white;
+            border-radius: 20px;
+            min-width: 20px;
+            padding: 1px 6px;
+            text-align: center;
+            font-size: 10px;
+        }
+
+        .switcher {
+            display: flex;
+            align-items: center;
+            padding: 3px;
+            border-radius: 30px;
+            background: var(--ice-100);
+            border: 1px solid var(--ice-200);
+        }
+
+        .switcher a {
+            font-size: 12px;
+            padding: 5px 13px;
+            border-radius: 30px;
+            white-space: nowrap;
+        }
+
+        .switcher .active {
+            background: var(--dusty);
+            color: white;
+        }
+
+        /* 分類導覽 */
+
+        .category-nav {
+            border-bottom: 1px solid var(--ice-200);
+        }
+
+        .category-inner {
+            display: flex;
+            align-items: center;
+            gap: 26px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .category-inner::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category-label {
+            color: var(--deep);
+            font-family: "Noto Serif TC", serif;
+            font-weight: 700;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .category-button {
+            background: transparent;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            padding: 14px 2px 12px;
+            font-size: 12px;
+            color: var(--text);
+            white-space: nowrap;
+            transition: .25s ease;
+        }
+
+        .category-button:hover,
+        .category-button.active {
+            color: var(--deep);
+            border-bottom-color: var(--dusty);
+        }
+
+        /* 首頁主視覺 */
+
+        main {
+            padding-top: 32px;
+            padding-bottom: 65px;
+        }
+
+        .hero-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 22px;
+            margin-bottom: 38px;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            min-height: 285px;
+            display: flex;
+            align-items: center;
+            padding: 42px;
+            border: 1px solid var(--ice-200);
+            border-radius: 26px;
+            background: linear-gradient(
+                115deg,
+                var(--ice-100),
+                #E8F0F7 55%,
+                #FFFFFF
+            );
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 540px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            background: rgba(255,255,255,.85);
+            border: 1px solid var(--ice-200);
+            border-radius: 30px;
+            padding: 4px 14px;
+            color: var(--deep);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin-top: 18px;
+            margin-bottom: 14px;
+            font-size: clamp(24px, 2.4vw, 34px);
+            font-weight: 400;
+            line-height: 1.6;
+        }
+
+        .hero h1 em {
+            font-family: "Playfair Display", serif;
+            font-weight: 600;
+        }
+
+        .hero p {
+            font-size: 13px;
+            line-height: 2;
+            max-width: 490px;
+            margin: 0 0 24px;
+        }
+
+        .primary-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 23px;
+            border-radius: 40px;
+            border: 0;
+            background: var(--deep);
+            color: white;
+            font-size: 12px;
+            transition: .3s ease;
+        }
+
+        .primary-button:hover {
+            background: var(--dusty);
+            transform: translateY(-2px);
+        }
+
+        .hero-wave {
+            position: absolute;
+            right: -25px;
+            bottom: -38px;
+            color: var(--ice-300);
+            opacity: .32;
+            font-size: 220px;
+            pointer-events: none;
+            animation: oceanFloat 8s ease-in-out infinite;
+        }
+
+        @keyframes oceanFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        .benefits {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .benefit-card {
+            background: white;
+            border: 1px solid var(--ice-200);
+            border-radius: 20px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            transition: .3s ease;
+        }
+
+        .benefit-card:hover {
+            border-color: var(--ice-300);
+            transform: translateY(-2px);
+        }
+
+        .benefit-icon {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: var(--ice-100);
+            color: var(--dusty);
+            font-size: 20px;
+        }
+
+        .benefit-card h3 {
+            font-family: "Noto Sans TC", sans-serif;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .benefit-card p {
+            font-size: 12px;
+            margin: 0;
+        }
+
+        /* 商品區標題 */
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--ice-200);
+            margin-bottom: 24px;
+        }
+
+        .section-heading h2 {
+            font-size: 23px;
+            letter-spacing: 1px;
+        }
+
+        .section-heading p {
+            font-size: 12px;
+            margin: 5px 0 0;
+        }
+
+        .product-count {
+            padding: 5px 15px;
+            background: white;
+            border: 1px solid var(--ice-200);
+            border-radius: 30px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        /* 商品喜好篩選 */
+
+        .preference {
+            padding: 24px;
+            background: white;
+            border: 1px solid var(--ice-200);
+            border-radius: 22px;
+            margin-bottom: 26px;
+        }
+
+        .preference-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .preference h3 {
+            font-size: 16px;
+        }
+
+        .preference p {
+            margin: 6px 0 16px;
+            font-size: 12px;
+        }
+
+        .clear-button {
+            border: 0;
+            background: transparent;
+            color: var(--dusty);
+            font-size: 12px;
+            text-decoration: underline;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+        }
+
+        .tag {
+            padding: 6px 15px;
+            border: 1px solid var(--ice-200);
+            border-radius: 30px;
+            background: var(--ice-50);
+            color: var(--text);
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .tag:hover,
+        .tag.active {
+            background: var(--dusty);
+            color: white;
+            border-color: var(--dusty);
+        }
+
+        /* 商品卡片 */
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0,1fr));
+            gap: 24px;
+        }
+
+        .product-card {
+            overflow: hidden;
+            border: 1px solid var(--ice-200);
+            border-radius: 20px;
+            background: white;
+            transition: transform .3s ease,
+                        box-shadow .3s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(44,77,99,.09);
+        }
+
+        .product-image {
+            display: grid;
+            place-items: center;
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1 / 1;
+            background: var(--ice-100);
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform .6s ease;
+        }
+
+        .product-card:hover img {
+            transform: scale(1.045);
+        }
+
+        .image-placeholder {
+            font-size: 38px;
+            color: var(--ice-300);
+        }
+
+        .product-category {
+            position: absolute;
+            left: 13px;
+            top: 13px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(255,255,255,.93);
+            color: var(--deep);
+            font-size: 10px;
+        }
+
+        .product-info {
+            padding: 19px;
+        }
+
+        .product-name {
+            font-size: 15px;
+            line-height: 1.7;
+            min-height: 51px;
+        }
+
+        .product-material {
+            font-size: 11px;
+            color: var(--text);
+            margin: 5px 0 12px;
+            min-height: 20px;
+        }
+
+        .product-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            border-top: 1px solid var(--ice-100);
+            padding-top: 14px;
+        }
+
+        .price {
+            font-family: "Playfair Display", serif;
+            color: var(--deep);
+            font-size: 19px;
+            font-weight: 600;
+        }
+
+        .product-link {
+            display: grid;
+            place-items: center;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 1px solid var(--ice-200);
+            color: var(--dusty);
+            transition: .25s;
+        }
+
+        .product-link:hover {
+            background: var(--deep);
+            color: white;
+        }
+
+        .empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 65px 20px;
+            color: var(--text);
+        }
+
+        /* 頁尾 */
+
+        footer {
+            background: white;
+            border-top: 1px solid var(--ice-200);
+        }
+
+        .footer-inner {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 55px;
+            padding-top: 45px;
+            padding-bottom: 45px;
+        }
+
+        .footer-inner p {
+            font-size: 12px;
+            line-height: 2;
+            max-width: 420px;
+        }
+
+        .footer-inner h4 {
+            font-size: 15px;
+            margin-bottom: 14px;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .footer-links button,
+        .footer-links a {
+            border: 0;
+            background: none;
+            padding: 0;
+            font-size: 12px;
+            color: var(--text);
+            text-align: left;
+        }
+
+        .footer-links button:hover,
+        .footer-links a:hover {
+            color: var(--dusty);
+        }
+
+        .copyright {
+            border-top: 1px solid var(--ice-100);
+            padding: 22px 15px;
+            text-align: center;
+            font-size: 10px;
+            letter-spacing: .5px;
+        }
+
+        /* 說明視窗 */
+
+        dialog {
+            width: min(520px, calc(100% - 32px));
+            padding: 32px;
+            border: 1px solid var(--ice-200);
+            border-radius: 24px;
+            color: var(--text);
+            box-shadow: 0 25px 80px rgba(16,42,69,.18);
+        }
+
+        dialog::backdrop {
+            background: rgba(16,42,69,.35);
+            backdrop-filter: blur(5px);
+        }
+
+        .dialog-close {
+            position: absolute;
+            right: 18px;
+            top: 18px;
+            border: 0;
+            border-radius: 50%;
+            background: var(--ice-100);
+            width: 32px;
+            height: 32px;
+            color: var(--deep);
+        }
+
+        dialog h3 {
+            padding-right: 25px;
+            margin-bottom: 16px;
+        }
+
+        dialog p {
+            line-height: 2;
+            font-size: 14px;
+        }
+
+        /* 響應式排版 */
+
+        @media (max-width: 1100px) {
+
+            .header-inner {
+                flex-wrap: wrap;
+                gap: 16px;
+            }
+
+            .search {
+                order: 3;
+                max-width: none;
+                flex-basis: 100%;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(3,minmax(0,1fr));
+            }
+
+        }
+
+        @media (max-width: 800px) {
+
+            .container {
+                width: calc(100% - 36px);
+            }
+
+            .hero-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding: 30px;
+            }
+
+            .benefits {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto;
+            }
+
+            .benefit-card {
+                padding: 18px;
+                gap: 12px;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(2,minmax(0,1fr));
+                gap: 16px;
+            }
+
+            .footer-inner {
+                grid-template-columns: 1fr 1fr;
+                gap: 28px;
+            }
+
+            .footer-brand {
+                grid-column: 1 / -1;
+            }
+
+        }
+
+        @media (max-width: 500px) {
+
+            .header-inner {
+                gap: 14px;
+                padding-top: 16px;
+                padding-bottom: 16px;
+            }
+
+            .brand-name {
+                font-size: 23px;
+            }
+
+            .header-actions {
+                width: 100%;
+                flex-wrap: wrap;
+                gap: 7px;
+            }
+
+            .pill {
+                padding: 7px 11px;
+                font-size: 11px;
+            }
+
+            .hero {
+                min-height: 280px;
+                padding: 25px;
+            }
+
+            .hero-wave {
+                font-size: 150px;
+            }
+
+            .benefits {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading h2 {
+                font-size: 19px;
+            }
+
+            .preference {
+                padding: 18px;
+            }
+
+            .product-info {
+                padding: 13px;
+            }
+
+            .product-name {
+                font-size: 13px;
+            }
+
+            .price {
+                font-size: 16px;
+            }
+
+            .products-grid {
+                gap: 12px;
+            }
+
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            html {
+                scroll-behavior: auto;
+            }
+
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <div class="announcement">
+        Azure Journal ✧ 韓系冰藍海洋飾品
+        ｜ Blue Aesthetic Jewelry
+    </div>
+
+    <div class="navigation">
+
+        <header class="header">
+
+            <div class="container header-inner">
+
+                <a href="preview.html" class="brand">
+
+                    <span class="brand-name">
+                        Azure Journal
+                    </span>
+
+                    <span class="brand-subtitle">
+                        Blue Aesthetic Jewelry
+                    </span>
+
+                </a>
+
+                <div class="search">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input id="search-input"
+                           type="search"
+                           aria-label="搜尋飾品"
+                           placeholder="搜尋耳環、海藍寶、鎖骨鍊...">
+
+                </div>
+
+                <div class="header-actions">
+
+                    <button class="pill"
+                            data-info="member">
+
+                        <i class="fa-regular fa-user"></i>
+                        登入 / 註冊
+
+                    </button>
+
+                    <div class="switcher">
+
+                        <a href="preview.html" class="active">
+                            前台
+                        </a>
+
+                        <a href="admin.html">
+                            後台
+                        </a>
+
+                    </div>
+
+                    <button class="pill"
+                            data-info="orders"
+                            aria-label="歷史訂單">
+
+                        <i class="fa-solid fa-receipt"></i>
+
+                    </button>
+
+                    <a href="cart.html" class="pill">
+
+                        <i class="fa-solid fa-bag-shopping"></i>
+
+                        選購清單
+
+                        <span id="preview-cart-count"
+                              class="cart-count">0</span>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <nav class="category-nav">
+
+            <div class="container category-inner"
+                 id="category-nav">
+
+                <span class="category-label">
+
+                    <i class="fa-solid fa-droplet"></i>
+                    飾品分類：
+
+                </span>
+
+                <button class="category-button active"
+                        data-category="all">
+
+                    全部飾品
+
+                </button>
+
+            </div>
+
+        </nav>
+
+    </div>
+
+    <main class="container">
+
+        <section class="hero-layout">
+
+            <div class="hero">
+
+                <div class="hero-content">
+
+                    <span class="hero-tag">
+                        Ocean & Blue Aesthetic
+                    </span>
+
+                    <h1>
+                        莫蘭迪冰藍 ‧
+                        <em>Deep Sea Glow</em>
+                    </h1>
+
+                    <p>
+                        汲取淡雅海藍寶與夜空琉璃的湛藍微光，
+                        低調流露韓系極簡與澄澈優雅的唯美氛圍。
+                        讓每一位顧客都能用最合理無負擔的價格，
+                        輕鬆擁有專屬自己的沉靜高級感。
+                    </p>
+
+                    <button class="primary-button"
+                            id="explore-button">
+
+                        探索冰藍耳環
+
+                        <i class="fa-solid fa-chevron-right"></i>
+
+                    </button>
+
+                </div>
+
+                <i class="fa-solid fa-water hero-wave"
+                   aria-hidden="true"></i>
+
+            </div>
+
+            <div class="benefits">
+
+                <div class="benefit-card">
+
+                    <div class="benefit-icon">
+                        <i class="fa-solid fa-gift"></i>
+                    </div>
+
+                    <div>
+
+                        <h3>冰藍品牌禮盒包裝</h3>
+
+                        <p>
+                            為日常飾品增添一份溫柔的儀式感。
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <div class="benefit-card">
+
+                    <div class="benefit-icon">
+                        <i class="fa-solid fa-truck-fast"></i>
+                    </div>
+
+                    <div>
+
+                        <h3>便利的配送方式</h3>
+
+                        <p>
+                            提供超商取貨與宅配選擇。
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <section id="collection"
+                 style="scroll-margin-top:220px">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <h2 id="category-title">
+                        全部湛藍飾品
+                    </h2>
+
+                    <p>
+                        挑選專屬於您的莫蘭迪藍色系精緻飾品
+                    </p>
+
+                </div>
+
+                <span class="product-count"
+                      id="product-count">
+
+                    共 0 款
+
+                </span>
+
+            </div>
+
+            <section class="preference">
+
+                <div class="preference-heading">
+
+                    <h3>
+
+                        <i class="fa-solid fa-wand-magic-sparkles"
+                           style="color:#5B86A6"></i>
+
+                        依喜好挑選飾品
+
+                    </h3>
+
+                    <button class="clear-button"
+                            id="clear-tags">
+
+                        清除偏好
+
+                    </button>
+
+                </div>
+
+                <p>
+                    點選喜歡的材質，尋找符合偏好的飾品。
+                </p>
+
+                <div class="tags" id="preference-tags"></div>
+
+            </section>
+
+            <div class="products-grid"
+                 id="products-grid"
+                 aria-live="polite">
+
+                <div class="empty">
+                    正在載入飾品...
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+
+        <div class="container footer-inner">
+
+            <div class="footer-brand">
+
+                <span class="brand-name">
+                    Azure Journal
+                </span>
+
+                <p>
+                    Azure Journal 致力於結合韓系極簡靈魂
+                    與冰藍莫蘭迪色調，
+                    為您打造沉靜、清亮且極具質感的
+                    個人飾品日記。
+                </p>
+
+            </div>
+
+            <div>
+
+                <h4>顧客服務</h4>
+
+                <div class="footer-links">
+
+                    <button data-info="brand">
+                        品牌簡介 & 理念
+                    </button>
+
+                    <button data-info="care">
+                        飾品材質與保養須知
+                    </button>
+
+                    <button data-info="faq">
+                        常見問題 FAQ
+                    </button>
+
+                    <button data-info="game">
+                        湛藍寶石魔法連線
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div>
+
+                <h4>購物與運送</h4>
+
+                <div class="footer-links">
+
+                    <button data-info="shipping">
+                        配送方式說明
+                    </button>
+
+                    <button data-info="pickup">
+                        7-11 / 全家超商取貨
+                    </button>
+
+                    <button data-info="returns">
+                        退換貨流程
+                    </button>
+
+                    <a href="cart.html">
+                        我的選購清單
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="copyright">
+
+            © 2026 Azure Journal.
+            Blue Aesthetic Jewelry.
+            All Rights Reserved.
+
+        </div>
+
+    </footer>
+
+    <dialog id="info-dialog">
+
+        <button class="dialog-close"
+                id="dialog-close"
+                aria-label="關閉">
+
+            ✕
+
+        </button>
+
+        <h3 id="dialog-title"></h3>
+
+        <p id="dialog-content"></p>
+
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="supabase.js"></script>
+
+    <script>
+
+        let products = [];
+        let categories = [];
+        let selectedCategory = "all";
+
+        const selectedTags = new Set();
+
+        const $ = id => document.getElementById(id);
+
+        function escapeText(value) {
+
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+
+        }
+
+        function safeURL(value) {
+
+            try {
+
+                const url = new URL(value);
+
+                return url.protocol === "https:"
+                    ? url.href
+                    : "";
+
+            } catch {
+
+                return "";
+
+            }
+
+        }
+
+        function money(value) {
+
+            return "NT$ " +
+                Number(value).toLocaleString("zh-TW");
+
+        }
+
+        function categoryName(id) {
+
+            return categories.find(
+                c => String(c.id) === String(id)
+            )?.name || "飾品";
+
+        }
+
+        async function loadRows(table, columns, activeOnly) {
+
+            const rows = [];
+
+            for (let start = 0; ; start += 500) {
+
+                let query = db
+                    .from(table)
+                    .select(columns)
+                    .order("id")
+                    .range(start, start + 499);
+
+                if (activeOnly) {
+
+                    query = query.eq("is_active", true);
+
+                }
+
+                const { data, error } = await query;
+
+                if (error) throw error;
+
+                rows.push(...data);
+
+                if (data.length < 500) break;
+
+            }
+
+            return rows;
+
+        }
+
+        async function loadProducts() {
+
+            try {
+
+                [categories, products] = await Promise.all([
+
+                    loadRows(
+                        "categories",
+                        "id,name",
+                        false
+                    ),
+
+                    loadRows(
+                        "products",
+                        "id,name,price,material,description,image_url,category_id",
+                        true
+                    )
+
+                ]);
+
+                buildCategories();
+                buildTags();
+                renderProducts();
+
+            } catch (error) {
+
+                console.error(error);
+
+                $("products-grid").innerHTML = `
+                    <div class="empty">
+                        商品載入失敗，請重新整理頁面。
+                    </div>
+                `;
+
+            }
+
+        }
+
+        function buildCategories() {
+
+            const nav = $("category-nav");
+
+            categories.forEach(category => {
+
+                const button = document.createElement("button");
+
+                button.className = "category-button";
+
+                button.dataset.category = String(category.id);
+
+                button.textContent = category.name;
+
+                nav.appendChild(button);
+
+            });
+
+        }
+
+        function buildTags() {
+
+            const materials = [
+
+                ...new Set(
+                    products
+                        .map(p => String(p.material || "").trim())
+                        .filter(Boolean)
+                )
+
+            ];
+
+            const container = $("preference-tags");
+
+            container.replaceChildren();
+
+            if (!materials.length) {
+
+                container.textContent = "目前尚無材質標籤。";
+
+                return;
+
+            }
+
+            materials.forEach(material => {
+
+                const button = document.createElement("button");
+
+                button.className = "tag";
+
+                button.textContent = material;
+
+                button.setAttribute("aria-pressed", "false");
+
+                button.addEventListener("click", () => {
+
+                    if (selectedTags.has(material)) {
+
+                        selectedTags.delete(material);
+
+                    } else {
+
+                        selectedTags.add(material);
+
+                    }
+
+                    button.classList.toggle(
+                        "active",
+                        selectedTags.has(material)
+                    );
+
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(selectedTags.has(material))
+                    );
+
+                    renderProducts();
+
+                });
+
+                container.appendChild(button);
+
+            });
+
+        }
+
+        function selectCategory(id) {
+
+            selectedCategory = String(id);
+
+            document.querySelectorAll(
+                ".category-button"
+            ).forEach(button => {
+
+                button.classList.toggle(
+                    "active",
+                    button.dataset.category === selectedCategory
+                );
+
+            });
+
+            $("category-title").textContent =
+                selectedCategory === "all"
+                    ? "全部湛藍飾品"
+                    : categoryName(selectedCategory);
+
+            renderProducts();
+
+        }
+
+        function renderProducts() {
+
+            const keyword = $("search-input")
+                .value.trim().toLowerCase();
+
+            const filtered = products.filter(product => {
+
+                const categoryMatch =
+                    selectedCategory === "all" ||
+                    String(product.category_id) === selectedCategory;
+
+                const searchText = [
+
+                    product.name,
+                    product.material,
+                    product.description,
+                    categoryName(product.category_id)
+
+                ].join(" ").toLowerCase();
+
+                const searchMatch =
+                    searchText.includes(keyword);
+
+                const tagMatch =
+                    selectedTags.size === 0 ||
+                    selectedTags.has(
+                        String(product.material || "").trim()
+                    );
+
+                return categoryMatch &&
+                       searchMatch &&
+                       tagMatch;
+
+            });
+
+            $("product-count").textContent =
+                "共 " + filtered.length + " 款";
+
+            if (!filtered.length) {
+
+                $("products-grid").innerHTML = `
+                    <div class="empty">
+                        目前沒有符合條件的飾品。
+                    </div>
+                `;
+
+                return;
+
+            }
+
+            $("products-grid").innerHTML =
+                filtered.map(product => {
+
+                    const image = safeURL(product.image_url);
+
+                    const link = "product.html?id=" +
+                        encodeURIComponent(product.id);
+
+                    return `
+
+                        <article class="product-card">
+
+                            <a href="${link}"
+                               class="product-image">
+
+                                ${image
+                                    ? `<img src="${escapeText(image)}"
+                                            alt="${escapeText(product.name)}"
+                                            loading="lazy">`
+                                    : `<i class="fa-regular fa-gem image-placeholder"></i>`
+                                }
+
+                                <span class="product-category">
+
+                                    ${escapeText(
+                                        categoryName(product.category_id)
+                                    )}
+
+                                </span>
+
+                            </a>
+
+                            <div class="product-info">
+
+                                <h3 class="product-name">
+
+                                    <a href="${link}">
+
+                                        ${escapeText(product.name)}
+
+                                    </a>
+
+                                </h3>
+
+                                <p class="product-material">
+
+                                    ${escapeText(product.material || "")}
+
+                                </p>
+
+                                <div class="product-bottom">
+
+                                    <span class="price">
+
+                                        ${money(product.price)}
+
+                                    </span>
+
+                                    <a href="${link}"
+                                       class="product-link"
+                                       aria-label="查看 ${escapeText(product.name)}">
+
+                                        <i class="fa-solid fa-arrow-right"></i>
+
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                    `;
+
+                }).join("");
+
+        }
+
+        function updatePreviewCart() {
+
+            try {
+
+                const cart = JSON.parse(
+                    localStorage.getItem("azure_cart") || "[]"
+                );
+
+                const count = Array.isArray(cart)
+                    ? cart.reduce(
+                        (sum, item) =>
+                            sum + (Number(item.quantity) || 0),
+                        0
+                    )
+                    : 0;
+
+                $("preview-cart-count").textContent = count;
+
+            } catch {
+
+                $("preview-cart-count").textContent = "0";
+
+            }
+
+        }
+
+        const information = {
+
+            brand: [
+                "品牌簡介 & 理念",
+                "Azure Journal 將韓系極簡設計與清透的冰藍色調融入日常飾品，陪伴你記錄每一段溫柔日常。我們重視材質資訊與配戴感受，商品材質請以各商品頁的說明為準。"
+            ],
+
+            care: [
+                "飾品材質與保養須知",
+                "建議避免飾品接觸香水、清潔劑及大量水分。配戴後可使用適合該材質的清潔布擦拭，並分開收納。"
+            ],
+
+            faq: [
+                "常見問題 FAQ",
+                "您可以瀏覽商品、選擇規格並加入選購清單。商品價格與庫存以正式商品頁面為準。"
+            ],
+
+            shipping: [
+                "配送方式說明",
+                "目前系統提供超商取貨及宅配資料填寫功能，實際物流串接尚未開放。"
+            ],
+
+            pickup: [
+                "超商取貨",
+                "結帳時可選擇超商取貨並填寫門市資訊。"
+            ],
+
+            returns: [
+                "退換貨流程",
+                "正式退換貨服務及相關條款尚待建置。"
+            ],
+
+            member: [
+                "會員登入 / 註冊",
+                "會員系統將於後續階段開放，目前仍可使用訪客身分購物。"
+            ],
+
+            orders: [
+                "我的歷史訂單",
+                "會員歷史訂單功能尚待建置。"
+            ],
+
+            game: [
+                "湛藍寶石魔法連線",
+                "原版寶石消除小遊戲將於後續階段重新整合至網站。"
+            ]
+
+        };
+
+        document.addEventListener("DOMContentLoaded", () => {
+
+            $("category-nav").addEventListener("click", event => {
+
+                const button = event.target.closest(
+                    "[data-category]"
+                );
+
+                if (button) {
+
+                    selectCategory(button.dataset.category);
+
+                }
+
+            });
+
+            $("search-input").addEventListener(
+                "input", renderProducts
+            );
+
+            $("clear-tags").addEventListener("click", () => {
+
+                selectedTags.clear();
+
+                document.querySelectorAll(".tag")
+                    .forEach(button => {
+
+                        button.classList.remove("active");
+
+                        button.setAttribute(
+                            "aria-pressed", "false"
+                        );
+
+                    });
+
+                renderProducts();
+
+            });
+
+            $("explore-button").addEventListener("click", () => {
+
+                const earrings = categories.find(
+                    c => c.name === "耳環"
+                );
+
+                selectCategory(
+                    earrings ? earrings.id : "all"
+                );
+
+                $("collection").scrollIntoView({
+                    behavior: "smooth"
+                });
+
+            });
+
+            document.querySelectorAll("[data-info]")
+                .forEach(button => {
+
+                    button.addEventListener("click", () => {
+
+                        const info =
+                            information[button.dataset.info];
+
+                        if (!info) return;
+
+                        $("dialog-title").textContent = info[0];
+
+                        $("dialog-content").textContent = info[1];
+
+                        $("info-dialog").showModal();
+
+                    });
+
+                });
+
+            $("dialog-close").addEventListener("click", () => {
+
+                $("info-dialog").close();
+
+            });
+
+            updatePreviewCart();
+
+            loadProducts();
+
+        });
+
+        window.addEventListener(
+            "pageshow", updatePreviewCart
+        );
+
+        window.addEventListener(
+            "storage", updatePreviewCart
+        );
+
+    </script>
+
+</body>
+</html>
