@@ -256,17 +256,12 @@
     }
 
     function setBusy(value) {
-
         busy = value;
-
         document.querySelectorAll(
-            "#page-images button, " +
-            "#page-images input, " +
-            "#page-images select"
+            "#ig-list button, #ig-search, #ig-filter, #ig-sort, #ig-refresh"
         ).forEach(element => {
-            element.disabled = value;
+            element.disabled = value || element.dataset.igUsed === "true";
         });
-
     }
 
     // 遞迴讀取 Storage 資料夾
@@ -535,6 +530,46 @@
 
     // 建立圖片卡片
 
+    // 安全刪除圖片
+    async function deleteImage(image) {
+        if (busy || image.used) return;
+        if (!window.confirm("確定永久刪除圖片？\n\n檔案名稱：" + image.name
+            + "\n圖片容量：" + formatSize(image.size) + "\n\n刪除後無法復原。")) return;
+        setBusy(true);
+        showMessage("正在檢查圖片刪除權限...");
+        let deleted = false;
+        try {
+            if (!(await requireAdmin())) throw new Error("管理員驗證失敗。");
+            const products = await readAllRows("products", "id,name,image_url,is_active");
+            if (products.some(p => normalizeURL(p.image_url) === normalizeURL(image.url))) {
+                throw new Error("圖片正在被商品使用，禁止刪除。");
+            }
+            const {data: isUsed, error: checkError} = await db.rpc(
+                "is_product_image_used", {p_file_path: image.path});
+            if (checkError) throw checkError;
+            if (isUsed !== false) throw new Error("圖片仍被引用或無法確認使用狀態。");
+            if (!(await listFiles()).some(f => f.path === image.path)) {
+                throw new Error("圖片已不存在，請重新整理。");
+            }
+            const {error} = await db.storage.from(BUCKET).remove([image.path]);
+            if (error) throw error;
+            if ((await listFiles()).some(f => f.path === image.path)) {
+                throw new Error("圖片仍存在，可能受到安全政策保護。");
+            }
+            deleted = true;
+        } catch (error) {
+            showMessage(error.message || "無法確認刪除結果，請重新整理。", true);
+        } finally {
+            setBusy(false);
+        }
+        if (deleted) {
+            await loadGallery();
+            if ($("ig-message").textContent === "圖片載入完成。") {
+                showMessage("圖片已成功刪除！");
+            }
+        }
+    }
+
     function renderGallery() {
 
         const list = $("ig-list");
@@ -671,7 +706,13 @@
 
             });
 
-            actions.append(open, copy);
+            const remove = document.createElement("button");
+            remove.dataset.igUsed = String(image.used);
+            remove.textContent = image.used ? "使用中，禁止刪除" : "刪除圖片";
+            remove.disabled = image.used || busy;
+            remove.style.background = image.used ? "#94a3b8" : "#b93838";
+            remove.addEventListener("click", () => deleteImage(image));
+            actions.append(open, copy, remove);
 
             content.appendChild(actions);
 
