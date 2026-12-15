@@ -3,7 +3,7 @@
    Azure Journal - 銷售分析與 ABC 分析
    admin-analytics.js
 ========================================= */
-
+ 
 (function () {
 
     let records = [];
