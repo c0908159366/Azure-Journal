@@ -412,8 +412,13 @@
                 </button>
 
                 <button class="menu-button"
-                        data-page="images">
+                            data-page="images">
                     ▨　圖片管理
+                </button>
+                
+                <button class="menu-button"
+                        data-page="analytics">
+                    ▥　銷售分析
                 </button>
 
             </nav>
@@ -695,7 +700,16 @@
                 </div>
 
             </section>
-
+            <section id="page-analytics"
+                     class="admin-page"
+                     hidden>
+            
+                <div class="panel placeholder">
+                    <h3>Sales Analytics.</h3>
+                    <p>ABC 銷售分析系統建置中。</p>
+                </div>
+            
+            </section>
         </main>
 
     </div>
@@ -743,9 +757,14 @@
             ],
 
             images: [
-                "Images.",
-                "上傳及管理商品圖片。"
-            ]
+                        "Images.",
+                        "上傳及管理商品圖片。"
+                    ],
+                    
+                    analytics: [
+                        "Analytics.",
+                        "商品銷售統計及 ABC 分析。"
+                    ]
 
         };
 
