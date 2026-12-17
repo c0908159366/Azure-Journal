@@ -143,3 +143,107 @@
   });
   window.addEventListener('pageshow',e => { if (e.persisted) location.reload(); });
 })();
+
+
+// Azure Journal — 會員訂單、結帳聯絡資料
+(() => {
+  const profileForm = document.getElementById('profile');
+  const checkout = document.getElementById('checkout-form');
+  if ((!checkout && !profileForm) || typeof db === 'undefined') return;
+  const node = (tag, text='', css='') => {
+    const n = document.createElement(tag);
+    n.textContent = text;
+    n.style.cssText = css;
+    return n;
+  };
+  const cash = value => 'NT$ ' + Number(value).toLocaleString('zh-TW');
+  const panel = node('section','','margin-top:18px');
+  panel.hidden = true;
+  if (profileForm) profileForm.parentElement.after(panel);
+  const filled = new Map(), edited = new Set();
+  if (checkout) {
+    for (const id of ['customer-name','phone','email']) {
+      const input = document.getElementById(id);
+      input?.addEventListener('input', () => edited.add(input));
+    }
+  }
+  let active, generation = 0, request = 0;
+  async function autofill(user, token) {
+    const put = (id, value) => {
+      const field = document.getElementById(id);
+      if (!field || edited.has(field) || field.value || !value || token !== generation) return;
+      field.value = value;
+      filled.set(field,field.value);
+    };
+    put('email',user.email);
+    try {
+      const {data,error} = await db.from('profiles').select('full_name,phone').eq('id',user.id).maybeSingle();
+      if (!error && data) {
+        put('customer-name',data.full_name);
+        put('phone',data.phone);
+      }
+    } catch { /* 讀取失敗時仍保留手動結帳 */ }
+  }
+  function orderCard(o) {
+    const card = node('details','','border-top:1px solid #d9e7f2;padding:14px 0;overflow-wrap:anywhere');
+    const date = new Date(o.created_at).toLocaleDateString('zh-TW',{timeZone:'Asia/Taipei'});
+    const summary = node('summary','AJ-' + o.id + ' · ' + o.status,'cursor:pointer;color:#153e66;font-weight:600');
+    summary.append(node('span',date + '　' + cash(o.total),'display:block;font-size:14px;font-weight:400;color:#486783'));
+    card.append(summary,node('p',o.delivery || '','font-size:14px;margin:10px 0'));
+    for (const i of o.items || []) {
+      const name = [i.name,i.color,i.size].filter(Boolean).join(' · ');
+      card.append(node('div',name,'font-size:15px;margin-top:10px'),
+        node('small',cash(i.price) + ' × ' + i.qty,'color:#486783'));
+    }
+    return card;
+  }
+  async function showPage(page) {
+    const seq = ++request;
+    const title = node('h2','我的訂單','font-size:21px;margin:0 0 14px');
+    const msg = node('div','讀取中…','font-size:14px;color:#486783');
+    msg.setAttribute('role','status');
+    panel.replaceChildren(title,msg);
+    panel.hidden = false;
+    const nav = node('div','','display:flex;gap:8px;margin-top:12px');
+    function add(label, target) {
+      const btn = node('button',label,'width:auto;padding:8px 16px;font-size:14px');
+      btn.type = 'button';
+      btn.onclick = () => showPage(target);
+      nav.append(btn);
+    }
+    try {
+      const {data,error} = await db.rpc('azure_my_orders_v1',{page_number:page});
+      if (seq !== request) return;
+      if (error || !Array.isArray(data)) throw Error();
+      msg.textContent = data.length ? '點選訂單查看明細' : '目前沒有訂單。登入後成立的新訂單會顯示在這裡。';
+      for (const order of data.slice(0,10)) panel.append(orderCard(order));
+      if (page) add('上一頁',page-1);
+      if (data.length > 10) add('下一頁',page+1);
+    } catch {
+      if (seq !== request) return;
+      msg.textContent = '暫時無法讀取訂單，請稍後重試。';
+      add('重新讀取',page);
+    }
+    panel.append(nav);
+  }
+  db.auth.onAuthStateChange((event, session) => {
+    const user = session?.user, id = user?.id || null;
+    if (id === active) return;
+    active = id;
+    const token = ++generation;
+    ++request;
+    panel.hidden = true;
+    panel.replaceChildren();
+    for (const [field,value] of filled) {
+      if (!edited.has(field) && field.value === value) field.value = '';
+    }
+    filled.clear();
+    if (!id) return;
+    setTimeout(() => {
+      if (token !== generation) return;
+      if (checkout) autofill(user,token);
+      if (profileForm) showPage(0);
+    },0);
+  });
+  window.addEventListener('pageshow',e => { if (e.persisted) location.reload(); });
+})();
