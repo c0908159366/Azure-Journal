@@ -614,7 +614,8 @@
                     showCheckoutError("請先確認訂購資料。");
                     return;
                 }
-
+const confirmedQuote = quote;
+const confirmedCoupon = currentCoupon();
                 submitting = true;
                 isSubmitting = true;
 
@@ -644,7 +645,14 @@
                         );
                     }
 
-                    const expected = Number(quote.total_amount);
+                    if (
+    currentCoupon() !== confirmedCoupon ||
+    currentDelivery() !== customer.delivery
+) {
+    throw new Error("優惠碼或配送方式已變更，請重新確認。");
+}
+
+const expected = Number(confirmedQuote.total_amount);
 
                     sent = true;
 
