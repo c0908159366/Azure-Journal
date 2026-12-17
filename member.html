@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>會員中心｜Azure Journal</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f3f8fc;color:#102a45;font:16px/1.6 system-ui}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 5%;background:white}
+a{color:inherit;text-decoration:none}
+header a:first-child{font:25px Georgia}
+main{max-width:490px;margin:6vh auto;padding:16px}
+section{padding:clamp(20px,5vw,34px);border-radius:20px;background:white;box-shadow:0 10px 40px #102a450a}
+h1{margin:0 0 20px;font-size:26px}
+label{display:block;margin:15px 0}
+input,button{font:inherit;padding:12px;border-radius:10px;width:100%;border:1px solid #cadbe8;background:white;color:inherit}
+input{margin-top:5px}
+input[type=checkbox]{width:auto}
+button{cursor:pointer;background:#102a45;color:white;border:none}
+button:disabled{opacity:.55}
+.secondary{background:#eaf3fa;color:#284d6a;margin-top:10px}
+#msg{white-space:pre-wrap;color:#80421e}
+p{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header><a href="index.html">Azure Journal</a><a href="shop.html">回商店 →</a></header>
+<main>
+<section>
+<h1 id="heading">會員登入</h1>
+<form id="authForm" hidden>
+<label>電子信箱<input type="email" name="email" autocomplete="email" required></label>
+<label>密碼<input type="password" name="password" autocomplete="current-password" required minlength="6"></label>
+<button id="submitAuth">登入</button>
+<button class="secondary" type="button" id="toggle">還沒有帳號？註冊會員</button>
+</form>
+<form id="profile" hidden>
+<p id="account"></p>
+<label>姓名<input name="full_name" autocomplete="name" maxlength="80" required></label>
+<label>手機號碼<input name="phone" type="tel" autocomplete="tel" maxlength="24"></label>
+<label>生日<input name="birthday" type="date"></label>
+<label><input type="checkbox" name="marketing_opt_in"> 接收新品及優惠通知</label>
+<button id="save">儲存個人資料</button>
+<button type="button" class="secondary" id="logout">登出</button>
+</form>
+<p role="status" id="msg">讀取中…</p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const auth = $('authForm'), profile = $('profile'), fields = profile.elements;
+  const say = text => $('msg').textContent = text;
+  let register = false, current, version = 0;
+  function mode(value) {
+    register = value;
+    $('heading').textContent = value ? '註冊會員' : '會員登入';
+    $('submitAuth').textContent = value ? '註冊' : '登入';
+    $('toggle').textContent = value ? '已有帳號？登入' : '還沒有帳號？註冊會員';
+    auth.elements.password.autocomplete = value ? 'new-password' : 'current-password';
+    say('');
+  }
+  $('toggle').onclick = () => mode(!register);
+  function report(error) {
+    say(({invalid_credentials:'信箱或密碼錯誤',email_not_confirmed:'請先到信箱完成驗證',user_already_exists:'這個信箱已註冊'})[error.code] || error.message);
+  }
+  async function show(user) {
+    const id = user?.id || null;
+    if (id === current) return;
+    current = id;
+    const token = ++version;
+    profile.reset();
+    auth.reset();
+    profile.hidden = !id;
+    auth.hidden = !!id;
+    $('account').textContent = user?.email || '';
+    if (!id) return mode(false);
+    $('heading').textContent = '會員中心';
+    $('save').disabled = true;
+    say('讀取中…');
+    try {
+      const {data,error} = await db.from('profiles').select('full_name,phone,birthday,marketing_opt_in').eq('id',id).maybeSingle();
+      if (token !== version) return;
+      if (error) throw error;
+      for (const key of ['full_name','phone','birthday']) fields[key].value = data?.[key] || '';
+      fields.marketing_opt_in.checked = !!data?.marketing_opt_in;
+      $('save').disabled = false;
+      say(data ? '' : '歡迎加入！請填寫並儲存個人資料。');
+    } catch(e) { if (token === version) report(e); }
+  }
+  auth.onsubmit = async event => {
+    event.preventDefault();
+    const credentials = {email:auth.elements.email.value.trim(),password:auth.elements.password.value};
+    $('submitAuth').disabled = $('toggle').disabled = true;
+    say('處理中…');
+    try {
+      const {data,error} = register
+        ? await db.auth.signUp({...credentials,options:{emailRedirectTo:new URL('member.html',location.href).href}})
+        : await db.auth.signInWithPassword(credentials);
+      if (error) throw error;
+      if (data.session) await show(data.session.user);
+      else { mode(false); auth.elements.password.value=''; say('請查看驗證信，完成驗證後登入。若已註冊，請直接登入。'); }
+    } catch(e) { report(e); }
+    finally { $('submitAuth').disabled = $('toggle').disabled = false; }
+  };
+  profile.onsubmit = async event => {
+    event.preventDefault();
+    const id = current;
+    if (!id || !fields.full_name.value.trim()) return say('請填寫姓名');
+    $('save').disabled = true;
+    try {
+      const {error} = await db.from('profiles').upsert({
+        id,full_name:fields.full_name.value.trim(),phone:fields.phone.value.trim() || null,
+        birthday:fields.birthday.value || null,marketing_opt_in:fields.marketing_opt_in.checked
+      },{onConflict:'id'});
+      if (error) throw error;
+      if (id === current) say('個人資料已儲存');
+    } catch(e) { report(e); }
+    finally { if (id === current) $('save').disabled = false; }
+  };
+  $('logout').onclick = async () => {
+    try {
+      const {error} = await db.auth.signOut({scope:'local'});
+      if (error) throw error;
+      await show(null);
+    } catch(e) { report(e); }
+  };
+  if (typeof db === 'undefined') return say('連線失敗，請確認 supabase.js 已載入。');
+  db.auth.onAuthStateChange((event,session) => {
+    setTimeout(() => show(session?.user),0);
+  });
+})();
+</script>
+</body>
+</html>
