@@ -1,21 +1,110 @@
 (() => {
   const member = document.querySelector('form#profile');
-  if (!member) {
-(() => {
-  if (document.getElementById('azure-member-link')) return;
-  const link = document.createElement('a');
-  link.id = 'azure-member-link';
-  link.href = 'member.html';
-  link.style.cssText = 'position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:900;padding:12px 18px;border:1px solid #c7d9e8;border-radius:40px;background:#102a45;color:white;font:14px system-ui;text-decoration:none;box-shadow:0 4px 14px #102a4522';
-  link.textContent = '♡ 會員登入';
-  document.body.append(link);
-  if (typeof db !== 'undefined') {
-    db.auth.onAuthStateChange((event, session) => {
-      link.textContent = session?.user ? '♡ 會員中心' : '♡ 會員登入';
-    });
+  const preview = document.querySelector('.header-actions [data-info="member"]');
+  const inner = !!member || /\/(shop|product|cart|checkout)\.html$/i.test(location.pathname);
+  const destination = new URLSearchParams(location.search).get('view');
+  if (inner) {
+    const css = document.createElement('style');
+    css.textContent = `
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Playfair+Display:wght@600&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+body{background:radial-gradient(ellipse at 8% 12%,#dbe9f4,transparent 42%),#f2f6fa;color:#102a45;font-family:"Noto Sans TC",sans-serif;min-height:100vh;margin:0}
+body .announcement{background:#102a45;color:white;letter-spacing:1.3px;font-size:12px;padding:10px 14px;text-align:center}
+body>header,body>header.header{background:#fffffff5;border-bottom:1px solid #d9e5ee;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:19px 5%;height:auto;box-shadow:0 5px 22px #102a4506}
+body>header .logo,body>header a.aj-brand,h1,h2,h3,.footer h2{font-family:"Playfair Display","Noto Serif TC",serif;color:#102a45;font-weight:600}
+body>header a.aj-brand{font-size:clamp(22px,2vw,30px);line-height:1.2;letter-spacing:0}
+.aj-brand small{display:block;letter-spacing:2px;font:500 10px/1.7 "Noto Sans TC",sans-serif;letter-spacing:1.65px;color:#5b86a6}
+body>header .navigation{display:flex;align-items:center;flex-wrap:wrap;gap:18px;font-size:14px}
+body>header a:hover{color:#487da1}
+body>header .cart-link,body>header .aj-account{background:#f2f6fa;border:1px solid #cfdfeb;border-radius:40px;font-size:14px;color:#102a45;padding:9px 15px;white-space:nowrap;text-decoration:none}
+body .shop-banner,body .cart-banner,body .checkout-banner{background:linear-gradient(110deg,#e2ecf4,#f8fcff 55%,#d5e5f2);padding:clamp(30px,5vw,68px) 5%;text-align:center;color:#102a45}
+body :is(.shop-banner,.cart-banner,.checkout-banner) h1{font-size:clamp(30px,5vw,56px);line-height:1.2;letter-spacing:-.02em;margin:8px 0 12px}
+body :is(.shop-sidebar,.product-card,.order-summary,.checkout-section,.detail-image,.cart-item),.aj-member main>section{background:white;border:1px solid #dce8f2;border-radius:20px;box-shadow:0 12px 40px #2c4d630d}
+body .product-card,body .detail-image{overflow:hidden}
+body .product-info{padding:16px}
+body .product-card img{transition:transform .35s}
+@media(hover:hover){body .product-card:hover img{transform:scale(1.035)}}
+body .primary-button,.aj-member button:not(.secondary){background:#102a45;color:white;border-radius:32px}
+body .secondary-button,.aj-member button.secondary{background:#e5eff7;border-radius:32px;color:#214769}
+body .footer{background:#102a45;color:#edf6fc}
+body .footer h2,body .footer a,body .footer p{color:#edf6fc}
+.aj-member main{max-width:560px;margin:5vh auto}
+.aj-member main>section{padding:clamp(22px,5vw,38px)}
+.aj-member h1{font-size:27px;letter-spacing:1px}
+.aj-member input:not([type=checkbox]){background:#f9fcff;border-color:#cfdfeb}
+.aj-member #aj-orders,.aj-member #aj-favorites{scroll-margin-top:110px}
+.aj-member #msg:empty{display:none}
+@media(max-width:860px){
+body>header,body>header.header{gap:10px;padding:14px 4%;flex-direction:row;position:static}
+body>header .navigation{order:3;width:100%;justify-content:center;gap:14px;font-size:13px}
+body>header .cart-link,body>header .aj-account{font-size:13px;padding:7px 10px}
+body>header a.aj-brand{font-size:21px}
+.aj-brand small{font-size:9px}
+.aj-member main{margin:16px auto}
+}`;
+    document.head.append(css);
+    const header = document.querySelector('body > header');
+    if (member) {
+      document.body.classList.add('aj-member');
+      const strip = document.createElement('div');
+      strip.className = 'announcement';
+      strip.textContent = 'Azure Journal ✧ 韓系冰藍海洋飾品';
+      header.before(strip);
+    }
+    const brand = header?.querySelector('a');
+    if (brand) {
+      brand.classList.add('aj-brand');
+      brand.innerHTML = 'Azure Journal<small>Blue Aesthetic Jewelry</small>';
+    }
+    for (const anchor of document.querySelectorAll('a[href]')) {
+      const target = anchor.getAttribute('href');
+      if (target === 'index.html') anchor.href = 'preview.html';
+      if (target === 'index.html#categories') anchor.href = 'preview.html#collection';
+      if (target === 'index.html#about') anchor.href = 'preview.html#brand';
+      if (member && target === 'shop.html') anchor.href = 'preview.html#collection';
+    }
+    if (member && destination === 'orders') {
+      const note = document.createElement('p');
+      note.textContent = '登入後即可查看歷史訂單。';
+      document.getElementById('authForm').prepend(note);
+    }
   }
-})();
-
+  if (!member && !document.getElementById('azure-member-link')) {
+    const link = document.createElement('a');
+    link.id = 'azure-member-link';
+    link.href = 'member.html';
+    if (preview) {
+      link.className = 'pill';
+      preview.replaceWith(link);
+      const orders = document.querySelector('[data-info="orders"]');
+      if (orders) {
+        const a = document.createElement('a');
+        a.className = 'pill';
+        a.href = 'member.html?view=orders';
+        a.title = '歷史訂單';
+        a.setAttribute('aria-label',a.title);
+        a.innerHTML = orders.innerHTML;
+        orders.replaceWith(a);
+      }
+      const story = () => {
+        if (location.hash === '#brand') {
+          document.querySelector('[data-info="brand"]')?.click();
+          history.replaceState(null,'',location.pathname + location.search);
+        }
+      };
+      window.addEventListener('load',story,{once:true});
+      window.addEventListener('hashchange',story);
+    } else if (inner && document.querySelector('header .navigation')) {
+      link.className = 'aj-account';
+      document.querySelector('header .navigation').append(link);
+    } else {
+      link.style.cssText = 'position:fixed;right:16px;bottom:20px;z-index:900;padding:12px 18px;border-radius:40px;background:#102a45;color:white;font:14px system-ui;text-decoration:none';
+      document.body.append(link);
+    }
+    function label(session) {
+      link.textContent = session?.user ? '會員中心' : '登入 / 註冊';
+    }
+    label(null);
+    if (typeof db !== 'undefined') db.auth.onAuthStateChange((event,session) => label(session));
   }
   const price = document.getElementById('product-price');
   const pid = new URLSearchParams(location.search).get('id');
@@ -35,6 +124,7 @@
   const style = 'background:#edf5fc;border:1px solid #bfd5e7;border-radius:24px;padding:9px 15px;color:#153f65;font:15px system-ui;width:auto;cursor:pointer';
   const button = el('button','♡ 收藏商品',style);
   if (member) {
+    box.id = 'aj-favorites';
     box.hidden = true;
     box.append(el('h2','我的收藏','font-size:21px;border-top:1px solid #d7e5ee;padding-top:20px'),list);
     member.parentElement.append(box);
@@ -158,6 +248,7 @@
   };
   const cash = value => 'NT$ ' + Number(value).toLocaleString('zh-TW');
   const panel = node('section','','margin-top:18px');
+  panel.id = 'aj-orders';
   panel.hidden = true;
   if (profileForm) profileForm.parentElement.after(panel);
   const filled = new Map(), edited = new Set();
@@ -204,6 +295,10 @@
     msg.setAttribute('role','status');
     panel.replaceChildren(title,msg);
     panel.hidden = false;
+    if (new URLSearchParams(location.search).get('view') === 'orders') {
+      history.replaceState(null,'',location.pathname + '#aj-orders');
+      requestAnimationFrame(() => panel.scrollIntoView({block:'start'}));
+    }
     const nav = node('div','','display:flex;gap:8px;margin-top:12px');
     function add(label, target) {
       const btn = node('button',label,'width:auto;padding:8px 16px;font-size:14px');
@@ -247,3 +342,4 @@
   });
   window.addEventListener('pageshow',e => { if (e.persisted) location.reload(); });
 })();
+
