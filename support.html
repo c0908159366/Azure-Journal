@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>客服與回饋｜Azure Journal</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(130deg,#e0edf7,#f7fbff 65%) fixed;color:#102a45;font:16px/1.65 system-ui,sans-serif}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{background:#fff;padding:18px 5%;border-bottom:1px solid #d5e4ef}
+a{color:#274e70;text-decoration:none}header a:first-child{font:26px Georgia;color:#102a45}
+main{max-width:860px;margin:4vh auto;padding:0 18px 60px}
+h1,h2{font-family:Georgia,"Noto Serif TC",serif;margin:0 0 12px}h1{font-size:clamp(26px,5vw,36px)}h2{font-size:21px;margin:0}
+section,article{background:#fff;border:1px solid #d7e5f0;border-radius:20px;padding:clamp(16px,4vw,26px);margin:16px 0;box-shadow:0 8px 36px #17375408}
+label{display:block;font-weight:600}textarea,select,button,.action{font:inherit;border-radius:12px;padding:10px 14px}
+textarea,select{background:#f9fcff;border:1px solid #bed3e4;color:inherit;margin:6px 0 14px;width:100%}textarea{resize:vertical;display:block}
+button,.action{cursor:pointer;background:#102a45;color:white;border:0;border-radius:25px;font-size:15px;display:inline-block}
+button:disabled{opacity:.5;cursor:wait}small,#status{color:#446582}#status:empty{display:none}
+#refresh,#more{background:#e2edf6;color:#1c4568}
+p{overflow-wrap:anywhere;white-space:pre-wrap;margin:12px 0}
+.response{background:#eff6fc;padding:14px 18px;border-radius:14px;border-left:3px solid #8db2cd}
+.response p{margin-bottom:0}article form{border-top:1px solid #dae7ef;padding-top:14px}
+#filter{width:auto;margin:0}#notice{color:#854319}
+</style></head>
+<body>
+<header><a href="preview.html">Azure Journal</a><a id="back" href="member.html">會員中心</a></header>
+<main>
+<h1 id="title">客服與意見回饋</h1>
+<div id="status" role="status">確認登入狀態中…</div>
+<section hidden id="gate"><p id="prompt">請先登入會員，才能送出留言及查看回覆。</p><a class="action" id="login" href="member.html?view=support">登入／註冊</a></section>
+<div hidden id="workspace">
+<section id="compose">
+<form id="ask">
+<label>問題類別<select id="topic"><option>訂單問題</option><option>商品詢問</option><option>配送與退換貨</option><option>意見回饋</option><option>其他</option></select></label>
+<label>留言內容<textarea id="message" rows="4" maxlength="1500" required placeholder="若與訂單有關，請附上 AJ 訂單編號。請勿填寫密碼、驗證碼或卡號。"></textarea></label>
+<div class="row"><small>回覆會顯示在下方，不另寄信。</small><button>送出留言</button></div>
+</form></section>
+<div class="row"><h2 id="subtitle">我的留言</h2><div><select id="filter" aria-label="回覆狀態"><option value="all">全部</option><option value="waiting">待回覆</option><option value="done">已回覆</option></select> <button id="refresh">重新整理</button></div></div>
+<p role="status" id="notice"></p><div id="list"></div><button hidden id="more">載入更多</button>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script>
+(() => {
+const $=id=>document.getElementById(id);
+const admin=new URLSearchParams(location.search).get('admin')==='1';
+const table=()=>db.from('azure_support_v1');
+const el=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;return n};
+const date=t=>new Date(t).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'});
+let uid,epoch=0,seq=0,offset=0;
+if(admin){
+ $('title').textContent='客服與回饋管理';
+ $('subtitle').textContent='顧客留言';
+ $('compose').hidden=true;
+ $('back').href='admin.html'; $('back').textContent='返回後台';
+ $('login').href='login.html'; $('login').textContent='管理員登入';
+ $('prompt').textContent='請先登入管理員帳號。';
+ $('filter').value='waiting';
+}
+function card(row){
+ const a=el('article',''),head=el('div','');head.className='row';
+ head.append(el('strong',row.topic+' · '+(row.reply?'已回覆':'待回覆')),el('small',date(row.created_at)+'　#'+row.id.slice(0,8)));
+ a.append(head,el('p',row.message));
+ if(row.reply){
+  const response=el('div','');response.className='response';
+  response.append(el('small','客服回覆　'+date(row.replied_at)),el('p',row.reply));a.append(response);
+ }else if(admin){
+  const form=el('form',''),label=el('label','回覆顧客'),input=el('textarea',''),btn=el('button','送出回覆'),info=el('p','');
+  input.required=true;input.rows=3;input.maxLength=2000;input.placeholder='送出後顧客即可查看，無法修改。';
+  label.append(input);form.append(label,btn,info);a.append(form);
+  form.onsubmit=async e=>{
+   e.preventDefault();const reply=input.value.trim();if(!reply||btn.disabled)return;
+   btn.disabled=true;input.readOnly=true;const token=epoch;
+   try{
+    const {data,error}=await table().update({reply}).eq('id',row.id).is('reply',null).select('id,reply,replied_at').maybeSingle();
+    if(token!==epoch)return;
+    if(error||!data)throw Error();
+    a.replaceWith(card({...row,...data}));
+    $('notice').textContent='回覆已送出。';
+   }catch{info.textContent='未確認送出，請先重新整理確認是否已回覆。';btn.disabled=false;input.readOnly=false}
+  };
+ }
+ return a;
+}
+async function read(append=false){
+ const turn=++seq;
+ if(!append){offset=0;$('list').replaceChildren()}
+ $('more').hidden=true;$('status').textContent='讀取中…';
+ try{
+  let q=table().select('id,topic,message,created_at,reply,replied_at');
+  if(!admin)q=q.eq('owner_id',uid);
+  if($('filter').value==='waiting')q=q.is('reply',null);
+  if($('filter').value==='done')q=q.not('reply','is',null);
+  const {data,error}=await q.order('created_at',{ascending:false}).order('id').range(offset,offset+10);
+  if(turn!==seq)return;if(error)throw error;
+  const page=data.slice(0,10);
+  $('list').append(...page.map(card));offset+=page.length;
+  $('more').hidden=data.length<=10;
+  $('status').textContent=offset?'':'目前沒有符合條件的留言。';
+ }catch{if(turn===seq)$('status').textContent='無法讀取留言，請重新整理或確認客服資料表已建立。'}
+}
+$('ask').onsubmit=async e=>{
+ e.preventDefault();const message=$('message').value.trim(),btn=e.target.querySelector('button');
+ if(!uid||admin||btn.disabled)return;
+ if(!message){$('notice').textContent='請填寫留言內容。';return}
+ const token=epoch;btn.disabled=true;$('message').readOnly=true;
+ try{
+  const {error}=await table().insert({topic:$('topic').value,message});
+  if(token!==epoch)return;if(error)throw error;
+  $('message').value='';$('notice').textContent='已送出，請回到此頁查看客服回覆。';
+  $('filter').value='all';await read();
+ }catch{if(token===epoch)$('notice').textContent='未確認送出，請先重新整理留言清單再決定是否重送。'}
+ finally{btn.disabled=false;$('message').readOnly=false}
+};
+$('filter').onchange=$('refresh').onclick=()=>{$('notice').textContent='';read()};
+$('more').onclick=()=>read(true);
+if(typeof db==='undefined'){$('status').textContent='無法連線，請重新整理。';return}
+db.auth.onAuthStateChange((event,session)=>{
+ const next=session?.user?.id||null;
+ if(next===uid)return;
+ uid=next;const token=++epoch;++seq;
+ $('workspace').hidden=true;$('gate').hidden=!!uid;$('status').textContent='';
+ $('list').replaceChildren();$('notice').textContent='';$('ask').reset();
+ if(!uid)return;
+ setTimeout(async()=>{
+  if(token!==epoch)return;
+  if(admin){
+   try{
+    const {data,error}=await db.rpc('is_admin');
+    if(token!==epoch)return;
+    if(error||data!==true)throw Error();
+   }catch{if(token===epoch)$('status').textContent='無法確認管理員權限，請用管理員帳號登入後台。';return}
+  }
+  $('workspace').hidden=false;read();
+ },0);
+});
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+})();
+</script></body></html>

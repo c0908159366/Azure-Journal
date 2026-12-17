@@ -44,6 +44,7 @@ p{overflow-wrap:anywhere}
 <label>生日<input name="birthday" type="date"></label>
 <label><input type="checkbox" name="marketing_opt_in"> 接收新品及優惠通知</label>
 <button id="save">儲存個人資料</button>
+<a href="support.html" style="display:block;text-align:center;margin:16px 0;color:#245375;text-decoration:underline">聯絡客服・查看回覆</a>
 <button type="button" class="secondary" id="logout">登出</button>
 </form>
 <button type="button" class="secondary" id="changePw" hidden>修改密碼</button>
@@ -91,6 +92,10 @@ p{overflow-wrap:anywhere}
     $('resetPw').hidden = true;
     $('resetPw').reset();
     profile.hidden = !id;
+    if (id && new URLSearchParams(location.search).get('view') === 'support') {
+      location.replace('support.html');
+      return;
+    }
     auth.hidden = !!id;
     $('account').textContent = user?.email || '';
     if (!id) return mode(false);
@@ -196,5 +201,6 @@ p{overflow-wrap:anywhere}
 <script src="store-members.js"></script>
 </body>
 </html>
+
 
 
