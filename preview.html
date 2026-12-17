@@ -860,6 +860,7 @@
         }
 
     </style>
+<link rel="stylesheet" href="preview-v2.css?v=9">
 </head>
 
 <body>
@@ -894,7 +895,7 @@
                     <input id="search-input"
                            type="search"
                            aria-label="搜尋飾品"
-                           placeholder="搜尋耳環、海藍寶、鎖骨鍊...">
+                           enterkeyhint="search" placeholder="搜尋名稱、分類或材質">
 
                 </div>
 
@@ -928,11 +929,11 @@
 
                     </button>
 
-                    <a href="cart.html" class="pill">
+                    <a href="cart.html" class="pill" aria-label="選購清單">
 
                         <i class="fa-solid fa-bag-shopping"></i>
 
-                        選購清單
+                        <span class="aj-cart-label">選購清單</span>
 
                         <span id="preview-cart-count"
                               class="cart-count">0</span>
@@ -1204,6 +1205,19 @@
 
     </footer>
 
+    <dialog id="aj-view" aria-labelledby="aj-name">
+        <button type="button" id="aj-close" aria-label="關閉預覽" autofocus>×</button>
+        <div class="aj-split">
+          <img alt="" id="aj-photo" hidden>
+          <div class="aj-copy">
+            <p id="aj-kind"></p>
+            <h2 id="aj-name"></h2>
+            <strong id="aj-cost"></strong>
+            <p id="aj-description"></p>
+            <a class="primary-button" id="aj-detail">查看商品與規格 →</a>
+          </div>
+        </div>
+    </dialog>
     <dialog id="info-dialog">
 
         <button class="dialog-close"
@@ -1540,6 +1554,7 @@
 
                             </a>
 
+                            <button type="button" class="aj-peek" data-peek="${escapeText(product.id)}" aria-label="快速預覽 ${escapeText(product.name)}">預覽</button>
                             <div class="product-info">
 
                                 <h3 class="product-name">
@@ -1667,6 +1682,7 @@
                 if (button) {
 
                     selectCategory(button.dataset.category);
+                    requestAnimationFrame(() => $('collection').scrollIntoView({block:'start'}));
 
                 }
 
@@ -1706,7 +1722,7 @@
                 );
 
                 $("collection").scrollIntoView({
-                    behavior: "smooth"
+                    behavior: "auto"
                 });
 
             });
@@ -1752,9 +1768,48 @@
         );
 
     </script>
-<link rel="stylesheet" href="preview-v2.css">
+
     <script src="preview-merchandising.js"></script>
-    <script src="store-members.js"></script>
+    <script src="store-members.js?v=9"></script>
+<script>
+(() => {
+  const view = $('aj-view'), photo = $('aj-photo'), search = $('search-input');
+  const nav = document.querySelector('.navigation');
+  function measure() {
+    $('collection').style.scrollMarginTop =
+      (getComputedStyle(nav).position === 'sticky' ? nav.offsetHeight + 14 : 12) + 'px';
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(nav);
+  measure();
+  search.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    search.blur();
+    $('collection').scrollIntoView({block:'start'});
+  });
+  $('products-grid').addEventListener('click', e => {
+    const trigger = e.target.closest('button[data-peek]');
+    if (!trigger) return;
+    const item = products.find(p => String(p.id) === trigger.dataset.peek);
+    if (!item) return;
+    $('aj-kind').textContent = [categoryName(item.category_id),item.material].filter(Boolean).join(' · ');
+    $('aj-name').textContent = item.name;
+    $('aj-description').textContent = item.description || '';
+    $('aj-cost').textContent = money(item.price);
+    $('aj-detail').href = 'product.html?id=' + encodeURIComponent(item.id);
+    const url = safeURL(item.image_url);
+    photo.hidden = !url;
+    photo.alt = item.name;
+    photo.onerror = () => {photo.hidden=true};
+    if (url) photo.src = url; else photo.removeAttribute('src');
+    view.showModal();
+    view.scrollTop=0;
+  });
+  $('aj-close').onclick = () => view.close();
+  view.addEventListener('click', e => {if (e.target===view) view.close()});
+})();
+</script>
+
 </body>
 </html>
 

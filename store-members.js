@@ -41,6 +41,33 @@ body>header a.aj-brand{font-size:21px}
 .aj-brand small{font-size:9px}
 .aj-member main{margin:16px auto}
 }`;
+    css.textContent += `
+body [hidden]{display:none!important}
+body :is(input,select,textarea,button,a):focus-visible{outline:3px solid #487ca1;outline-offset:3px}
+body :is(.detail-info,.checkout-section,.cart-item,.order-summary,.product-info,.product-detail,.checkout-layout>*,.cart-layout>*){min-width:0;overflow-wrap:anywhere}
+body :is(.purchase-buttons,.cart-actions,.success-buttons){display:flex;flex-wrap:wrap;gap:10px}
+body .purchase-buttons button{flex:1 1 138px;min-height:46px}
+body .variant-options{flex-wrap:wrap}
+body .detail-image img{transition:transform .4s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){body .detail-image:hover img{transform:scale(1.06)}}
+@media(max-width:700px){
+body :is(input:not([type=checkbox]):not([type=radio]),select,textarea){font-size:16px;max-width:100%;min-width:0}
+body :is(.checkout-section,.order-summary){padding:18px}
+body :is(.cart-layout,.checkout-layout,.product-detail){grid-template-columns:minmax(0,1fr);gap:20px}
+body .section{width:calc(100% - 28px);padding:24px 0}
+body>header .navigation{gap:6px 14px}
+body>header .navigation a{display:inline-flex;align-items:center;min-height:40px}
+body :is(.variant-options button,.cart-quantity button,.quantity-control button){min-height:40px;min-width:38px}
+body .footer-links{flex-wrap:wrap}
+body .detail-info h1{font-size:25px}
+body .cart-item{padding:14px;gap:12px}
+body .cart-actions a,body .cart-actions button{flex:auto;text-align:center}
+body.aj-member main{padding:12px}
+body.aj-member main>section{padding:20px 16px}
+}
+@media(max-width:370px){body>header a.aj-brand{font-size:18px}body>header .cart-link{padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){body *{transition:none!important;animation:none!important}html{scroll-behavior:auto!important}}
+`;
     document.head.append(css);
     const header = document.querySelector('body > header');
     if (member) {
