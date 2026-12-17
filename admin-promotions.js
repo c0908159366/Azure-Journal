@@ -1399,3 +1399,34 @@
     );
 
 })();
+document.addEventListener("DOMContentLoaded", () => {
+    const fix = document.createElement("style");
+
+    fix.textContent = `
+        #page-promotions label.promo-check {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            gap: 10px !important;
+            width: 100% !important;
+            padding: 8px 0 !important;
+            margin: 8px 0 !important;
+            white-space: normal !important;
+            writing-mode: horizontal-tb !important;
+        }
+
+        #page-promotions input[type="checkbox"] {
+            width: 16px !important;
+            height: 16px !important;
+            min-width: 16px !important;
+            max-width: 16px !important;
+            flex: 0 0 16px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            accent-color: #3A6F94;
+        }
+    `;
+
+    document.head.appendChild(fix);
+});
